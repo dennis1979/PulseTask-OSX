@@ -207,15 +207,19 @@ private struct WindowLevelSetter: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
-        DispatchQueue.main.async {
-            view.window?.level = isFloating ? .floating : .normal
-        }
+        applyLevel(to: view)
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
+        applyLevel(to: nsView)
+    }
+
+    private func applyLevel(to view: NSView) {
+        let target: NSWindow.Level = isFloating ? .floating : .normal
         DispatchQueue.main.async {
-            nsView.window?.level = isFloating ? .floating : .normal
+            guard let window = view.window, window.level != target else { return }
+            window.level = target
         }
     }
 }
