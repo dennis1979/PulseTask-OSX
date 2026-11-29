@@ -104,6 +104,11 @@ public final class TelemetryStore {
 
     // Preferences
     public var appearanceMode: AppearanceMode = .dark
+    public var appLanguage: AppLanguage {
+        didSet {
+            UserDefaults.standard.set(appLanguage.rawValue, forKey: "PulseTask.AppLanguage")
+        }
+    }
     public var showMenuBarCPU: Bool = true
     public var showMenuBarMemory: Bool = true
     public var showMenuBarGPU: Bool = false
@@ -111,6 +116,19 @@ public final class TelemetryStore {
     public var alertsEnabled: Bool = true
     public var thermalAlertsEnabled: Bool = true
     public var alertEvents: [TelemetryAlertEvent] = []
+
+    public var activeLocale: Locale {
+        appLanguage.locale
+    }
+
+    public func t(_ key: String) -> String {
+        L10n.string(key, locale: activeLocale)
+    }
+
+    public func tf(_ key: String, _ args: CVarArg...) -> String {
+        let template = L10n.string(key, locale: activeLocale)
+        return String(format: template, locale: activeLocale, arguments: args)
+    }
 
     // Inspector & Services state
     public var inspectedProcess: ProcessNode?
@@ -186,6 +204,12 @@ public final class TelemetryStore {
     ) {
         self.capabilities = capabilities
         self.processProvider = processProvider
+        if let saved = UserDefaults.standard.string(forKey: "PulseTask.AppLanguage"),
+           let parsed = AppLanguage(rawValue: saved) {
+            self.appLanguage = parsed
+        } else {
+            self.appLanguage = .system
+        }
         let profile = HardwareProfileCollector.collect()
         self.hardwareProfile = profile
         self.engine = SystemTelemetryEngine(profile: profile)
@@ -331,8 +355,8 @@ public final class TelemetryStore {
                 let isCrit = currentPressure == .critical
                 let event = TelemetryAlertEvent(
                     timestamp: snap.timestamp,
-                    title: "Memory Pressure: \(currentPressure.rawValue)",
-                    message: "Used \(TelemetryFormatters.bytes(snap.memory.usedBytes)) / \(TelemetryFormatters.bytes(snap.memory.totalBytes)) (Swap: \(TelemetryFormatters.bytes(snap.memory.swapUsedBytes)))",
+                    title: tf("Memory Pressure: %@", t(currentPressure.rawValue)),
+                    message: tf("Used %@ / %@ (Swap: %@)", TelemetryFormatters.bytes(snap.memory.usedBytes), TelemetryFormatters.bytes(snap.memory.totalBytes), TelemetryFormatters.bytes(snap.memory.swapUsedBytes)),
                     isCritical: isCrit
                 )
                 appendAlert(event)
@@ -346,8 +370,8 @@ public final class TelemetryStore {
                 let isCrit = currentThermal == .critical
                 let event = TelemetryAlertEvent(
                     timestamp: snap.timestamp,
-                    title: "Thermal State: \(currentThermal.rawValue)",
-                    message: "\(hardwareProfile.chipName) is experiencing elevated thermal pressure.",
+                    title: tf("Thermal State: %@", t(currentThermal.rawValue)),
+                    message: tf("%@ is experiencing elevated thermal pressure.", hardwareProfile.chipName),
                     isCritical: isCrit
                 )
                 appendAlert(event)

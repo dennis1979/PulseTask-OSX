@@ -27,7 +27,7 @@ public struct ServicesView: View {
     public var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Text("Services (launchd) (\(filtered.count))")
+                Text(store.tf("Services (launchd) (%d)", filtered.count))
                     .font(.system(size: 15, weight: .semibold))
                 Spacer()
                 if let error = store.lastErrorMessage {
@@ -36,13 +36,13 @@ public struct ServicesView: View {
                         .foregroundStyle(PulseTheme.memoryRed)
                         .lineLimit(1)
                 }
-                Toggle("Running Only", isOn: $runningOnly)
+                Toggle(store.t("Running Only"), isOn: $runningOnly)
                     .toggleStyle(.checkbox)
 
                 Button {
                     Task { await store.refreshLaunchdServices() }
                 } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise")
+                    Label(store.t("Refresh"), systemImage: "arrow.clockwise")
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
@@ -54,7 +54,7 @@ public struct ServicesView: View {
             Divider()
 
             Table(filtered, selection: $selectedLabel) {
-                TableColumn("Label") { item in
+                TableColumn(store.t("Label")) { item in
                     Text(item.label)
                         .font(.system(size: 12, weight: .medium))
                 }
@@ -67,9 +67,9 @@ public struct ServicesView: View {
                 }
                 .width(72)
 
-                TableColumn("Status") { item in
+                TableColumn(store.t("Status")) { item in
                     let color = statusColor(item.state)
-                    Text(item.state.rawValue)
+                    Text(store.t(item.state.rawValue))
                         .font(.system(size: 11, weight: .semibold))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
@@ -78,23 +78,23 @@ public struct ServicesView: View {
                 }
                 .width(92)
 
-                TableColumn("Exit Code") { item in
+                TableColumn(store.t("Exit Code")) { item in
                     Text("\(item.lastExitStatus)")
                         .font(.system(size: 12).monospacedDigit())
                         .foregroundStyle(item.lastExitStatus == 0 ? .secondary : PulseTheme.memoryRed)
                 }
                 .width(72)
 
-                TableColumn("Actions") { item in
+                TableColumn(store.t("Actions")) { item in
                     HStack(spacing: 6) {
                         if item.state == .running {
-                            Button("Stop") {
+                            Button(store.t("Stop")) {
                                 Task { await store.controlLaunchdService(label: item.label, start: false) }
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.mini)
                         } else {
-                            Button("Start") {
+                            Button(store.t("Start")) {
                                 Task { await store.controlLaunchdService(label: item.label, start: true) }
                             }
                             .buttonStyle(.bordered)
@@ -153,7 +153,7 @@ public struct ProcessInspectorSheet: View {
                             .font(.system(size: 15, weight: .bold))
                         ArchitectureBadge(architecture: node.architecture)
                     }
-                    Text("PID \(node.pid) · PPID \(node.ppid) · User: \(node.user) · \(node.threadCount) threads")
+                    Text(store.tf("PID %d · PPID %d · User: %@ · %d threads", node.pid, node.ppid, node.user, node.threadCount))
                         .font(.system(size: 11.5).monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -167,9 +167,9 @@ public struct ProcessInspectorSheet: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
-                .help("Refresh Inspector")
+                .help(store.t("Refresh Inspector"))
 
-                Button("Done") {
+                Button(store.t("Done")) {
                     store.inspectedProcess = nil
                 }
                 .buttonStyle(.borderedProminent)
@@ -182,9 +182,9 @@ public struct ProcessInspectorSheet: View {
 
             HStack {
                 Picker("Section", selection: $selectedSection) {
-                    Text("Sockets (\(details?.sockets.count ?? 0))").tag(InspectorSection.sockets)
-                    Text("Open Files (\(details?.openFiles.count ?? 0))").tag(InspectorSection.openFiles)
-                    Text("Arguments (\(details?.arguments.count ?? 0))").tag(InspectorSection.arguments)
+                    Text(store.tf("Sockets (%d)", details?.sockets.count ?? 0)).tag(InspectorSection.sockets)
+                    Text(store.tf("Open Files (%d)", details?.openFiles.count ?? 0)).tag(InspectorSection.openFiles)
+                    Text(store.tf("Arguments (%d)", details?.arguments.count ?? 0)).tag(InspectorSection.arguments)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -200,23 +200,23 @@ public struct ProcessInspectorSheet: View {
                     case .sockets:
                         if details.sockets.isEmpty {
                             ContentUnavailableView(
-                                "No Active Network Sockets",
+                                store.t("No Active Network Sockets"),
                                 systemImage: "network.slash",
-                                description: Text("This process has no readable TCP/UDP sockets (or requires elevated permissions).")
+                                description: Text(store.t("This process has no readable TCP/UDP sockets (or requires elevated permissions)."))
                             )
                         } else {
                             Table(details.sockets) {
-                                TableColumn("Proto") { s in
+                                TableColumn(store.t("Proto")) { s in
                                     Text(s.protocolName).font(.system(size: 11.5, weight: .semibold))
                                 }
                                 .width(60)
-                                TableColumn("Local Address") { s in
+                                TableColumn(store.t("Local Address")) { s in
                                     Text(s.localAddress).font(.system(size: 11.5).monospacedDigit())
                                 }
-                                TableColumn("Remote Address") { s in
+                                TableColumn(store.t("Remote Address")) { s in
                                     Text(s.remoteAddress).font(.system(size: 11.5).monospacedDigit())
                                 }
-                                TableColumn("State") { s in
+                                TableColumn(store.t("State")) { s in
                                     Text(s.state)
                                         .font(.system(size: 11, weight: .medium))
                                         .foregroundStyle(s.state == "ESTABLISHED" || s.state == "LISTEN" ? PulseTheme.memoryGreen : .secondary)
@@ -228,9 +228,9 @@ public struct ProcessInspectorSheet: View {
                     case .openFiles:
                         if details.openFiles.isEmpty {
                             ContentUnavailableView(
-                                "No Readable Open Files",
+                                store.t("No Readable Open Files"),
                                 systemImage: "doc.text.magnifyingglass",
-                                description: Text("No vnode file descriptors returned for PID \(node.pid).")
+                                description: Text(store.tf("No vnode file descriptors returned for PID %d.", node.pid))
                             )
                         } else {
                             List(details.openFiles, id: \.self) { path in
@@ -253,9 +253,9 @@ public struct ProcessInspectorSheet: View {
                     case .arguments:
                         if details.arguments.isEmpty {
                             ContentUnavailableView(
-                                "Arguments Unavailable",
+                                store.t("Arguments Unavailable"),
                                 systemImage: "terminal",
-                                description: Text("Could not read KERN_PROCARGS2 for PID \(node.pid).")
+                                description: Text(store.tf("Could not read KERN_PROCARGS2 for PID %d.", node.pid))
                             )
                         } else {
                             ScrollView {
@@ -278,7 +278,7 @@ public struct ProcessInspectorSheet: View {
                         }
                     }
                 } else {
-                    ProgressView("Inspecting PID \(node.pid)...")
+                    ProgressView(store.tf("Inspecting PID %d...", node.pid))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }

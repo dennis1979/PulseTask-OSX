@@ -43,7 +43,8 @@ public struct MainWindowView: View {
 
                 ForEach(store.availableTabs) { tab in
                     SidebarItemButton(
-                        tab: tab,
+                        title: store.t(tab.rawValue),
+                        systemImage: tab.systemImage,
                         isSelected: store.selectedTab == tab
                     ) {
                         store.selectedTab = tab
@@ -53,7 +54,7 @@ public struct MainWindowView: View {
                 Spacer()
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(store.capabilities.editionName)
+                    Text(store.t(store.capabilities.editionName))
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.secondary)
                     Text("Apple Silicon")
@@ -64,7 +65,7 @@ public struct MainWindowView: View {
                 .padding(.horizontal, 14)
                 .padding(.bottom, 12)
             }
-            .frame(width: 148)
+            .frame(width: 152)
             .background(.ultraThinMaterial)
 
             Divider()
@@ -86,7 +87,7 @@ public struct MainWindowView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
                     .font(.system(size: 12))
-                TextField("Search apps, processes, or metrics...", text: $store.searchText)
+                TextField(store.t("Search apps, processes, or metrics..."), text: $store.searchText)
                     .textFieldStyle(.plain)
                     .font(.system(size: 12.5))
                 if !store.searchText.isEmpty {
@@ -106,18 +107,18 @@ public struct MainWindowView: View {
 
             Spacer()
 
-            Picker("Refresh", selection: $store.refreshInterval) {
+            Picker(store.t("Update Speed"), selection: $store.refreshInterval) {
                 ForEach(RefreshInterval.allCases) { rate in
-                    Text(rate.label).tag(rate)
+                    Text(store.t(rate.label)).tag(rate)
                 }
             }
             .labelsHidden()
-            .frame(width: 120)
+            .frame(width: 130)
 
             Button {
                 store.isPaused.toggle()
             } label: {
-                Label(store.isPaused ? "Resume" : "Pause", systemImage: store.isPaused ? "play.fill" : "pause.fill")
+                Label(store.t(store.isPaused ? "Resume" : "Pause"), systemImage: store.isPaused ? "play.fill" : "pause.fill")
             }
             .buttonStyle(.bordered)
             .tint(store.isPaused ? PulseTheme.powerAmber : nil)
@@ -132,7 +133,7 @@ public struct MainWindowView: View {
             .buttonStyle(.bordered)
             .tint(store.isAlwaysOnTop ? PulseTheme.pCoreBlue : nil)
             .controlSize(.small)
-            .help("Always on Top (⌘⇧T)")
+            .help(store.t("Always on Top (⌘⇧T)"))
             .keyboardShortcut("t", modifiers: [.command, .shift])
 
             Button {
@@ -142,7 +143,7 @@ public struct MainWindowView: View {
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
-            .help("Compact Mode (⌘M)")
+            .help(store.t("Compact Mode (⌘M)"))
             .keyboardShortcut("m", modifiers: .command)
         }
         .padding(.horizontal, 14)
@@ -172,18 +173,20 @@ public struct MainWindowView: View {
 }
 
 private struct SidebarItemButton: View {
-    let tab: SidebarTab
+    let title: String
+    let systemImage: String
     let isSelected: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 9) {
-                Image(systemName: tab.systemImage)
+                Image(systemName: systemImage)
                     .font(.system(size: 13.5, weight: .medium))
                     .frame(width: 18)
-                Text(tab.rawValue)
+                Text(title)
                     .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                    .lineLimit(1)
                 Spacer()
             }
             .padding(.horizontal, 10)

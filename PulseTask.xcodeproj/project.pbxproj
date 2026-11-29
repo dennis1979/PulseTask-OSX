@@ -12,11 +12,13 @@
 		11CFBAA721AEF00B51911E8C /* PulseTaskRootScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C9B6A947CB9F2B802AB2DF /* PulseTaskRootScenes.swift */; };
 		1B575174FFD2FE3D9345F62E /* PulseTaskWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B25F1088398035D1BC9532B /* PulseTaskWidgets.swift */; };
 		24E93B0F8BA22BDD105EDC17 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5FE913AC8C894DD11CF0D9F1 /* SwiftUI.framework */; };
+		2A4DFC85CB10EB7D2D81CC85 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
 		3B270820F7168E2373E8E2A7 /* AppleSiliconTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 0431DFE51728641E7E0B435F /* AppleSiliconTelemetry */; };
 		47CB3716E3BF93CD6B52FAA8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2C6C7D7E766390B68CF66079 /* Assets.xcassets */; };
 		4FD57F226CB1479F8817A31D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
 		582297D1686B0876D0E371B2 /* PulseTaskRootScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C9B6A947CB9F2B802AB2DF /* PulseTaskRootScenes.swift */; };
 		5B1D3686F39DDF3F6CCA1B9C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2C6C7D7E766390B68CF66079 /* Assets.xcassets */; };
+		5F9566FE147B0BBE4004205F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
 		6606B16FCD3F8B2B5E6CC9B3 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
 		72841B0B669D1B2B52A707F7 /* PulseTaskWidgets-Direct.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4E4DEB3F44700EE4B07635B1 /* PulseTaskWidgets-Direct.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		85BA56C3A08B72CD7BB99773 /* AppleSiliconTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 8C10900637A5A808D4924DDA /* AppleSiliconTelemetry */; };
@@ -278,6 +280,7 @@
 			buildConfigurationList = 1D819031C38FF69EBD1A79EB /* Build configuration list for PBXNativeTarget "PulseTaskWidgets-MAS" */;
 			buildPhases = (
 				6ABFB90BCDB26BB920006004 /* Sources */,
+				8F6063E504142A9FACB3756B /* Resources */,
 				451FF9FF3BCC749C196B5E31 /* Frameworks */,
 			);
 			buildRules = (
@@ -297,6 +300,7 @@
 			buildConfigurationList = A43751CC9FC0BD93836DC728 /* Build configuration list for PBXNativeTarget "PulseTaskWidgets-Direct" */;
 			buildPhases = (
 				54332610BD9E4522FA56150B /* Sources */,
+				953152D106BE740BB8BD177C /* Resources */,
 				6DC69A14E100CCBCD432AA45 /* Frameworks */,
 			);
 			buildRules = (
@@ -328,6 +332,8 @@
 			knownRegions = (
 				Base,
 				en,
+				ja,
+				"zh-Hans",
 				"zh-Hant",
 			);
 			mainGroup = B0928C539349AC3D1AB69C7C;
@@ -358,6 +364,22 @@
 				47CB3716E3BF93CD6B52FAA8 /* Assets.xcassets in Resources */,
 				6606B16FCD3F8B2B5E6CC9B3 /* Localizable.xcstrings in Resources */,
 				B745B3D408901C99BF0D3047 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8F6063E504142A9FACB3756B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2A4DFC85CB10EB7D2D81CC85 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		953152D106BE740BB8BD177C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5F9566FE147B0BBE4004205F /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

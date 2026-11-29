@@ -30,7 +30,7 @@ English | [繁體中文](README.zh-TW.md)
 - **macOS Companion Experience**
   - Customizable **Menu Bar** live monitor with a frosted-glass popover dashboard.
   - **WidgetKit Desktop Widgets** (Small & Medium Apple Silicon telemetry cards).
-  - **Compact Mode** (`⌘M`), **Always on Top** (`⌘⇧T`), **Pause Refresh** (`⌘P`), **Settings** (`⌘,`), and **English / Traditional Chinese (`zh-Hant`)** localization.
+  - **Compact Mode** (`⌘M`), **Always on Top** (`⌘⇧T`), **Pause Refresh** (`⌘P`), **Settings** (`⌘,`), and full localization in **English (default)**, **Traditional Chinese (`zh-Hant`)**, **Simplified Chinese (`zh-Hans`)**, and **Japanese (`ja`)** with automatic system language detection.
 
 ---
 

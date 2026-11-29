@@ -28,12 +28,12 @@ public struct RunningAppsView: View {
     public var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Text("Running Applications (\(filteredApps.count))")
+                Text(store.tf("Running Applications (%d)", filteredApps.count))
                     .font(.system(size: 15, weight: .semibold))
                 Spacer()
-                Toggle("Dock Apps Only", isOn: $regularOnly)
+                Toggle(store.t("Dock Apps Only"), isOn: $regularOnly)
                     .toggleStyle(.checkbox)
-                Toggle("Rosetta 2 Only", isOn: $rosettaOnly)
+                Toggle(store.t("Rosetta 2 Only"), isOn: $rosettaOnly)
                     .toggleStyle(.checkbox)
             }
             .padding(.horizontal, 16)
@@ -53,7 +53,7 @@ public struct RunningAppsView: View {
                             Text(app.name)
                                 .font(.system(size: 13, weight: .medium))
                             if app.isActive {
-                                Text("Active")
+                                Text(store.t("Active"))
                                     .font(.system(size: 9.5, weight: .semibold))
                                     .padding(.horizontal, 5)
                                     .padding(.vertical, 1)
@@ -72,7 +72,7 @@ public struct RunningAppsView: View {
 
                     ArchitectureBadge(architecture: app.architecture)
 
-                    Button("Switch") {
+                    Button(store.t("Switch")) {
                         WorkspaceAppCollector.activateApp(pid: app.pid)
                     }
                     .buttonStyle(.bordered)
@@ -85,7 +85,7 @@ public struct RunningAppsView: View {
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
-                    .help("Reveal in Finder")
+                    .help(store.t("Reveal in Finder"))
                 }
                 .padding(.vertical, 4)
             }

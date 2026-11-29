@@ -1,6 +1,12 @@
 name: PulseTask
 options:
   bundleIdPrefix: com.pulsetask
+  developmentLanguage: en
+  knownRegions:
+    - en
+    - zh-Hant
+    - zh-Hans
+    - ja
   deploymentTarget:
     macOS: "15.0"
   xcodeVersion: "16.0"
@@ -39,6 +45,7 @@ targets:
         excludes:
           - "**/Info.plist"
           - "**/*.entitlements"
+      - path: App/Shared/Localizable.xcstrings
     info:
       path: App/Widgets/Info.plist
       properties:
@@ -69,6 +76,7 @@ targets:
         excludes:
           - "**/Info.plist"
           - "**/*.entitlements"
+      - path: App/Shared/Localizable.xcstrings
     info:
       path: App/Widgets/Info.plist
       properties:

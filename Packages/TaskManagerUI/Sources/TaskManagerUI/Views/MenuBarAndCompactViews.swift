@@ -20,7 +20,7 @@ public struct MenuBarPopoverView: View {
                 Text(store.hardwareProfile.chipName)
                     .font(.system(size: 15, weight: .bold))
                 Spacer()
-                Text(store.snapshot.power.thermalState.rawValue)
+                Text(store.t(store.snapshot.power.thermalState.rawValue))
                     .font(.system(size: 11, weight: .semibold))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -31,12 +31,12 @@ public struct MenuBarPopoverView: View {
             // CPU Card
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("CPU")
+                    Text(store.t("CPU"))
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Text("P-Core").font(.system(size: 10.5)).foregroundStyle(PulseTheme.pCoreBlue)
-                    Text("E-Core").font(.system(size: 10.5)).foregroundStyle(PulseTheme.eCoreTeal)
+                    Text(store.t("P-Core")).font(.system(size: 10.5)).foregroundStyle(PulseTheme.pCoreBlue)
+                    Text(store.t("E-Core")).font(.system(size: 10.5)).foregroundStyle(PulseTheme.eCoreTeal)
                 }
                 HStack(spacing: 12) {
                     Text(String(format: "%.0f%%", store.snapshot.cpu.totalPercent))
@@ -56,11 +56,11 @@ public struct MenuBarPopoverView: View {
             // Unified Memory Card
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Memory")
+                    Text(store.t("Memory"))
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Text(String(format: "%.0f%% Used", store.snapshot.memory.usedPercent))
+                    Text(store.tf("%.0f%% Used", store.snapshot.memory.usedPercent))
                         .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
                 }
                 HStack(alignment: .firstTextBaseline) {
@@ -70,7 +70,7 @@ public struct MenuBarPopoverView: View {
                         .font(.system(size: 12).monospacedDigit())
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Text("Swap \(TelemetryFormatters.bytes(store.snapshot.memory.swapUsedBytes))")
+                    Text("\(store.t("Swap")) \(TelemetryFormatters.bytes(store.snapshot.memory.swapUsedBytes))")
                         .font(.system(size: 11).monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -84,7 +84,7 @@ public struct MenuBarPopoverView: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("GPU")
+                        Text(store.t("GPU"))
                             .font(.system(size: 11.5, weight: .medium))
                             .foregroundStyle(.secondary)
                         Spacer()
@@ -101,7 +101,7 @@ public struct MenuBarPopoverView: View {
 
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("SSD")
+                        Text(store.t("SSD"))
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                         Text(TelemetryFormatters.bytesPerSecond(store.snapshot.disk.totalBytesPerSec))
@@ -110,7 +110,7 @@ public struct MenuBarPopoverView: View {
                     }
                     Divider().frame(height: 28)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Network")
+                        Text(store.t("Network"))
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                         Text("↓ \(TelemetryFormatters.bytesPerSecond(store.snapshot.network.totalDownloadBytesPerSec))")
@@ -125,7 +125,7 @@ public struct MenuBarPopoverView: View {
 
             HStack(spacing: 8) {
                 Button(action: onOpenMainWindow) {
-                    Text("Open Full Monitor")
+                    Text(store.t("Open Full Monitor"))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -137,7 +137,7 @@ public struct MenuBarPopoverView: View {
                     Image(systemName: "power")
                 }
                 .buttonStyle(.bordered)
-                .help("Quit PulseTask")
+                .help(store.t("Quit PulseTask"))
             }
         }
         .padding(14)
@@ -160,7 +160,7 @@ public struct CompactModeView: View {
     public var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Text("Running Apps")
+                Text(store.t("Running Apps"))
                     .font(.system(size: 13.5, weight: .bold))
                 Spacer()
                 Text(String(format: "CPU %.0f%% · RAM %.0f%%", store.snapshot.cpu.totalPercent, store.snapshot.memory.usedPercent))
@@ -173,7 +173,7 @@ public struct CompactModeView: View {
                         .foregroundStyle(store.isAlwaysOnTop ? PulseTheme.pCoreBlue : .secondary)
                 }
                 .buttonStyle(.plain)
-                .help("Always on Top")
+                .help(store.t("Always on Top"))
 
                 Button {
                     store.isCompactMode = false
@@ -181,7 +181,7 @@ public struct CompactModeView: View {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                 }
                 .buttonStyle(.plain)
-                .help("Expand to Full View")
+                .help(store.t("Expand to Full View"))
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
@@ -201,14 +201,14 @@ public struct CompactModeView: View {
                                 .lineLimit(1)
                             Spacer()
                             ArchitectureBadge(architecture: app.architecture)
-                            Button("Switch") {
+                            Button(store.t("Switch")) {
                                 WorkspaceAppCollector.activateApp(pid: app.pid)
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
 
                             if store.capabilities.supportsProcessTermination {
-                                Button("End") {
+                                Button(store.t("End")) {
                                     Task { await store.performProcessAction(.terminate, pid: app.pid) }
                                 }
                                 .buttonStyle(.bordered)

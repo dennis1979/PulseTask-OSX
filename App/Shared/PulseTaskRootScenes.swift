@@ -14,31 +14,32 @@ public struct PulseTaskRootScenes: Scene {
         WindowGroup("PulseTask", id: "main") {
             MainWindowView(store: store)
                 .preferredColorScheme(resolvedColorScheme)
+                .environment(\.locale, store.activeLocale)
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1120, height: 700)
         .commands {
-            CommandMenu("Monitor") {
-                Button(store.isPaused ? "Resume Monitoring" : "Pause Monitoring") {
+            CommandMenu(store.t("Monitor")) {
+                Button(store.t(store.isPaused ? "Resume Monitoring" : "Pause Monitoring")) {
                     store.isPaused.toggle()
                 }
                 .keyboardShortcut("p", modifiers: .command)
 
-                Button(store.isAlwaysOnTop ? "Disable Always on Top" : "Always on Top") {
+                Button(store.t(store.isAlwaysOnTop ? "Disable Always on Top" : "Always on Top")) {
                     store.isAlwaysOnTop.toggle()
                 }
                 .keyboardShortcut("t", modifiers: [.command, .shift])
 
-                Button(store.isCompactMode ? "Exit Compact Mode" : "Compact Mode") {
+                Button(store.t(store.isCompactMode ? "Exit Compact Mode" : "Compact Mode")) {
                     store.isCompactMode.toggle()
                 }
                 .keyboardShortcut("m", modifiers: .command)
 
                 Divider()
 
-                Picker("Update Speed", selection: $store.refreshInterval) {
+                Picker(store.t("Update Speed"), selection: $store.refreshInterval) {
                     ForEach(RefreshInterval.allCases) { rate in
-                        Text(rate.label).tag(rate)
+                        Text(store.t(rate.label)).tag(rate)
                     }
                 }
             }
@@ -47,6 +48,7 @@ public struct PulseTaskRootScenes: Scene {
         Settings {
             SettingsView(store: store)
                 .preferredColorScheme(resolvedColorScheme)
+                .environment(\.locale, store.activeLocale)
         }
 
         MenuBarExtra {
@@ -55,6 +57,7 @@ public struct PulseTaskRootScenes: Scene {
                 openWindow(id: "main")
             }
             .preferredColorScheme(resolvedColorScheme)
+            .environment(\.locale, store.activeLocale)
             .onAppear {
                 store.start()
             }

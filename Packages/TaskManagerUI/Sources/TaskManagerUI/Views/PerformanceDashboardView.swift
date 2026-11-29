@@ -14,7 +14,7 @@ public struct PerformanceDashboardView: View {
             ScrollView {
                 VStack(spacing: 8) {
                     MetricSummaryCard(
-                        title: "CPU",
+                        title: store.t("CPU"),
                         primaryValue: String(format: "%.0f%%", store.snapshot.cpu.totalPercent),
                         subtitle: store.hardwareProfile.chipName,
                         sparklineValues: store.cpuTotalHistory,
@@ -26,9 +26,9 @@ public struct PerformanceDashboardView: View {
                     }
 
                     MetricSummaryCard(
-                        title: "Memory",
+                        title: store.t("Memory"),
                         primaryValue: "\(TelemetryFormatters.bytes(store.snapshot.memory.usedBytes)) / \(TelemetryFormatters.bytes(store.snapshot.memory.totalBytes))",
-                        subtitle: "Pressure: \(store.snapshot.memory.pressureLevel.rawValue)",
+                        subtitle: store.tf("Pressure: %@", store.t(store.snapshot.memory.pressureLevel.rawValue)),
                         subtitleColor: PulseTheme.pressureColor(store.snapshot.memory.pressureLevel),
                         sparklineValues: store.memoryHistory,
                         accentColor: PulseTheme.pressureColor(store.snapshot.memory.pressureLevel),
@@ -39,7 +39,7 @@ public struct PerformanceDashboardView: View {
                     }
 
                     MetricSummaryCard(
-                        title: "GPU",
+                        title: store.t("GPU"),
                         primaryValue: String(format: "%.0f%%", store.snapshot.gpu.deviceUtilizationPercent),
                         subtitle: gpuCardSubtitle,
                         sparklineValues: store.gpuHistory,
@@ -51,9 +51,9 @@ public struct PerformanceDashboardView: View {
                     }
 
                     MetricSummaryCard(
-                        title: "Disk (SSD)",
+                        title: store.t("Disk (SSD)"),
                         primaryValue: TelemetryFormatters.bytesPerSecond(store.snapshot.disk.totalBytesPerSec),
-                        subtitle: "R \(TelemetryFormatters.bytesPerSecond(store.snapshot.disk.readBytesPerSec)) · W \(TelemetryFormatters.bytesPerSecond(store.snapshot.disk.writeBytesPerSec))",
+                        subtitle: "\(store.t("R")) \(TelemetryFormatters.bytesPerSecond(store.snapshot.disk.readBytesPerSec)) · \(store.t("W")) \(TelemetryFormatters.bytesPerSecond(store.snapshot.disk.writeBytesPerSec))",
                         sparklineValues: zipSum(store.diskReadHistory, store.diskWriteHistory),
                         accentColor: PulseTheme.diskGreen,
                         maxValue: nil,
@@ -63,7 +63,7 @@ public struct PerformanceDashboardView: View {
                     }
 
                     MetricSummaryCard(
-                        title: "Network",
+                        title: store.t("Network"),
                         primaryValue: "↓ \(TelemetryFormatters.bitsPerSecond(store.snapshot.network.totalDownloadBytesPerSec))",
                         subtitle: "↑ \(TelemetryFormatters.bitsPerSecond(store.snapshot.network.totalUploadBytesPerSec))",
                         sparklineValues: store.netDownHistory,
@@ -75,9 +75,9 @@ public struct PerformanceDashboardView: View {
                     }
 
                     MetricSummaryCard(
-                        title: "Power & Thermal",
+                        title: store.t("Power & Thermal"),
                         primaryValue: powerCardPrimary,
-                        subtitle: store.snapshot.power.thermalState.rawValue,
+                        subtitle: store.t(store.snapshot.power.thermalState.rawValue),
                         subtitleColor: PulseTheme.thermalColor(store.snapshot.power.thermalState),
                         sparklineValues: store.cpuTotalHistory,
                         accentColor: PulseTheme.powerAmber,
@@ -120,7 +120,7 @@ public struct PerformanceDashboardView: View {
 
     private var gpuCardSubtitle: String {
         if let cores = store.hardwareProfile.gpuCoreCount {
-            return "Apple \(cores)-Core"
+            return store.tf("Apple %d-Core", cores)
         }
         return store.hardwareProfile.gpuName
     }
@@ -129,7 +129,7 @@ public struct PerformanceDashboardView: View {
         if let pct = store.snapshot.power.batteryPercent {
             return "\(pct)%\(store.snapshot.power.isCharging ? " ⚡" : "")"
         }
-        return "AC Power"
+        return store.t("AC Power")
     }
 
     // MARK: - CPU Detail Panel
@@ -138,21 +138,21 @@ public struct PerformanceDashboardView: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("CPU")
+                    Text(store.t("CPU"))
                         .font(.system(size: 26, weight: .bold))
-                    Text("\(store.hardwareProfile.chipName) — \(store.hardwareProfile.coreSummary)")
+                    Text("\(store.hardwareProfile.chipName) — \(localizedCoreSummary)")
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Picker("CPU View", selection: $store.cpuViewMode) {
+                Picker(store.t("CPU View"), selection: $store.cpuViewMode) {
                     ForEach(CPUChartMode.allCases) { mode in
-                        Text(mode.rawValue).tag(mode)
+                        Text(store.t(mode.rawValue)).tag(mode)
                     }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 270)
+                .frame(width: 290)
             }
 
             switch store.cpuViewMode {
@@ -160,7 +160,7 @@ public struct PerformanceDashboardView: View {
                 LiveAreaChart(
                     series: [
                         ChartSeries(
-                            label: String(format: "Total Utilization (%.1f%%)", store.snapshot.cpu.totalPercent),
+                            label: store.tf("Total Utilization (%.1f%%)", store.snapshot.cpu.totalPercent),
                             values: store.cpuTotalHistory,
                             color: PulseTheme.pCoreBlue
                         )
@@ -172,12 +172,12 @@ public struct PerformanceDashboardView: View {
                 LiveAreaChart(
                     series: [
                         ChartSeries(
-                            label: String(format: "Performance Cores (%.0f%%)", store.snapshot.cpu.performanceClusterPercent),
+                            label: store.tf("Performance Cores (%.0f%%)", store.snapshot.cpu.performanceClusterPercent),
                             values: store.cpuPClusterHistory,
                             color: PulseTheme.pCoreBlue
                         ),
                         ChartSeries(
-                            label: String(format: "Efficiency Cores (%.0f%%)", store.snapshot.cpu.efficiencyClusterPercent),
+                            label: store.tf("Efficiency Cores (%.0f%%)", store.snapshot.cpu.efficiencyClusterPercent),
                             values: store.cpuEClusterHistory,
                             color: PulseTheme.eCoreTeal
                         )
@@ -192,10 +192,10 @@ public struct PerformanceDashboardView: View {
                         let color = core.cluster == .performance ? PulseTheme.pCoreBlue : PulseTheme.eCoreTeal
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
-                                Text("Core \(core.id)")
+                                Text(store.tf("Core %d", core.id))
                                     .font(.system(size: 11.5, weight: .semibold))
                                 Spacer()
-                                Text(core.cluster.rawValue)
+                                Text(store.t(core.cluster.rawValue))
                                     .font(.system(size: 9.5, weight: .medium))
                                     .padding(.horizontal, 5)
                                     .padding(.vertical, 1)
@@ -221,24 +221,23 @@ public struct PerformanceDashboardView: View {
                 }
             }
 
-            // Bottom stats grid matching mockup
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
-                StatCell(title: "Utilization", value: String(format: "%.0f%%", store.snapshot.cpu.totalPercent))
-                StatCell(title: "P-Cores", value: String(format: "%.0f%%", store.snapshot.cpu.performanceClusterPercent), accent: PulseTheme.pCoreBlue)
-                StatCell(title: "E-Cores", value: String(format: "%.0f%%", store.snapshot.cpu.efficiencyClusterPercent), accent: PulseTheme.eCoreTeal)
-                StatCell(title: "Load Avg", value: String(format: "%.2f", store.snapshot.cpu.loadAverage1m))
+                StatCell(title: store.t("Utilization"), value: String(format: "%.0f%%", store.snapshot.cpu.totalPercent))
+                StatCell(title: store.t("P-Cores"), value: String(format: "%.0f%%", store.snapshot.cpu.performanceClusterPercent), accent: PulseTheme.pCoreBlue)
+                StatCell(title: store.t("E-Cores"), value: String(format: "%.0f%%", store.snapshot.cpu.efficiencyClusterPercent), accent: PulseTheme.eCoreTeal)
+                StatCell(title: store.t("Load Avg"), value: String(format: "%.2f", store.snapshot.cpu.loadAverage1m))
                 StatCell(
-                    title: store.capabilities.supportsFullProcessList ? "Processes" : "Running Apps",
+                    title: store.t(store.capabilities.supportsFullProcessList ? "Processes" : "Running Apps"),
                     value: store.capabilities.supportsFullProcessList
                         ? "\(store.processSnapshot.totalProcessCount)"
                         : "\(store.snapshot.runningApps.count)"
                 )
                 StatCell(
-                    title: "User / Sys",
+                    title: store.t("User / Sys"),
                     value: String(format: "%.0f%% / %.0f%%", store.snapshot.cpu.userPercent, store.snapshot.cpu.systemPercent)
                 )
-                StatCell(title: "Uptime", value: TelemetryFormatters.uptime(store.snapshot.cpu.uptimeSeconds))
-                ThermalStatCell(state: store.snapshot.power.thermalState)
+                StatCell(title: store.t("Uptime"), value: TelemetryFormatters.uptime(store.snapshot.cpu.uptimeSeconds))
+                ThermalStatCell(title: store.t("Thermal State"), stateText: store.t(store.snapshot.power.thermalState.rawValue), state: store.snapshot.power.thermalState)
             }
             .padding(14)
             .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: 10))
@@ -249,6 +248,15 @@ public struct PerformanceDashboardView: View {
         }
     }
 
+    private var localizedCoreSummary: String {
+        let p = store.hardwareProfile.performanceCoreCount
+        let e = store.hardwareProfile.efficiencyCoreCount
+        if p > 0 && e > 0 {
+            return store.tf("%d Performance Cores · %d Efficiency Cores", p, e)
+        }
+        return store.tf("%d Cores", store.hardwareProfile.totalCoreCount)
+    }
+
     // MARK: - Unified Memory Detail Panel
 
     private var memoryDetailPanel: some View {
@@ -257,14 +265,14 @@ public struct PerformanceDashboardView: View {
         return VStack(alignment: .leading, spacing: 16) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Unified Memory")
+                    Text(store.t("Unified Memory"))
                         .font(.system(size: 26, weight: .bold))
-                    Text("\(TelemetryFormatters.bytes(mem.totalBytes)) Apple Silicon Unified Memory")
+                    Text(store.tf("%@ Apple Silicon Unified Memory", TelemetryFormatters.bytes(mem.totalBytes)))
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text("Pressure: \(mem.pressureLevel.rawValue)")
+                Text(store.tf("Pressure: %@", store.t(mem.pressureLevel.rawValue)))
                     .font(.system(size: 12, weight: .semibold))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
@@ -275,7 +283,7 @@ public struct PerformanceDashboardView: View {
             LiveAreaChart(
                 series: [
                     ChartSeries(
-                        label: String(format: "Memory Used (%.1f%%)", mem.usedPercent),
+                        label: store.tf("Memory Used (%.1f%%)", mem.usedPercent),
                         values: store.memoryHistory,
                         color: pressureColor
                     )
@@ -283,9 +291,8 @@ public struct PerformanceDashboardView: View {
             )
             .frame(height: 240)
 
-            // Memory Composition Bar
             VStack(alignment: .leading, spacing: 8) {
-                Text("Memory Composition")
+                Text(store.t("Memory Composition"))
                     .font(.system(size: 13, weight: .semibold))
                 GeometryReader { geo in
                     let total = max(Double(mem.totalBytes), 1.0)
@@ -305,20 +312,20 @@ public struct PerformanceDashboardView: View {
                 .frame(height: 18)
 
                 HStack(spacing: 16) {
-                    LegendDot(color: PulseTheme.pCoreBlue, text: "App \(TelemetryFormatters.bytes(mem.appMemoryBytes))")
-                    LegendDot(color: PulseTheme.powerAmber, text: "Wired \(TelemetryFormatters.bytes(mem.wiredBytes))")
-                    LegendDot(color: PulseTheme.gpuPurple, text: "Compressed \(TelemetryFormatters.bytes(mem.compressedBytes))")
-                    LegendDot(color: PulseTheme.eCoreTeal, text: "Cached \(TelemetryFormatters.bytes(mem.cachedFilesBytes))")
+                    LegendDot(color: PulseTheme.pCoreBlue, text: "\(store.t("App")) \(TelemetryFormatters.bytes(mem.appMemoryBytes))")
+                    LegendDot(color: PulseTheme.powerAmber, text: "\(store.t("Wired")) \(TelemetryFormatters.bytes(mem.wiredBytes))")
+                    LegendDot(color: PulseTheme.gpuPurple, text: "\(store.t("Compressed")) \(TelemetryFormatters.bytes(mem.compressedBytes))")
+                    LegendDot(color: PulseTheme.eCoreTeal, text: "\(store.t("Cached")) \(TelemetryFormatters.bytes(mem.cachedFilesBytes))")
                 }
             }
             .padding(14)
             .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: 10))
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
-                StatCell(title: "In Use", value: TelemetryFormatters.bytes(mem.usedBytes))
-                StatCell(title: "Swap Used", value: TelemetryFormatters.bytes(mem.swapUsedBytes), accent: mem.swapUsedBytes > 1_073_741_824 ? PulseTheme.memoryAmber : nil)
-                StatCell(title: "Swap Total", value: TelemetryFormatters.bytes(mem.swapTotalBytes))
-                StatCell(title: "Free", value: TelemetryFormatters.bytes(mem.freeBytes))
+                StatCell(title: store.t("In Use"), value: TelemetryFormatters.bytes(mem.usedBytes))
+                StatCell(title: store.t("Swap Used"), value: TelemetryFormatters.bytes(mem.swapUsedBytes), accent: mem.swapUsedBytes > 1_073_741_824 ? PulseTheme.memoryAmber : nil)
+                StatCell(title: store.t("Swap Total"), value: TelemetryFormatters.bytes(mem.swapTotalBytes))
+                StatCell(title: store.t("Free"), value: TelemetryFormatters.bytes(mem.freeBytes))
             }
             .padding(14)
             .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: 10))
@@ -331,9 +338,9 @@ public struct PerformanceDashboardView: View {
         let gpu = store.snapshot.gpu
         return VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Apple GPU")
+                Text(store.t("Apple GPU"))
                     .font(.system(size: 26, weight: .bold))
-                Text("\(store.hardwareProfile.gpuName)\(store.hardwareProfile.gpuCoreCount.map { " · \($0) GPU Cores" } ?? "")")
+                Text("\(store.hardwareProfile.gpuName)\(store.hardwareProfile.gpuCoreCount.map { " · \(store.tf("%d GPU Cores", $0))" } ?? "")")
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
             }
@@ -341,12 +348,12 @@ public struct PerformanceDashboardView: View {
             LiveAreaChart(
                 series: [
                     ChartSeries(
-                        label: String(format: "Device Utilization (%.0f%%)", gpu.deviceUtilizationPercent),
+                        label: store.tf("Device Utilization (%.0f%%)", gpu.deviceUtilizationPercent),
                         values: store.gpuHistory,
                         color: PulseTheme.gpuPurple
                     ),
                     ChartSeries(
-                        label: String(format: "Renderer (%.0f%%)", gpu.rendererUtilizationPercent),
+                        label: store.tf("Renderer (%.0f%%)", gpu.rendererUtilizationPercent),
                         values: store.gpuRendererHistory,
                         color: PulseTheme.pCoreBlue
                     )
@@ -355,12 +362,12 @@ public struct PerformanceDashboardView: View {
             .frame(height: 260)
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
-                StatCell(title: "Device Util", value: String(format: "%.0f%%", gpu.deviceUtilizationPercent), accent: PulseTheme.gpuPurple)
-                StatCell(title: "Renderer", value: String(format: "%.0f%%", gpu.rendererUtilizationPercent))
-                StatCell(title: "Tiler", value: String(format: "%.0f%%", gpu.tilerUtilizationPercent))
-                StatCell(title: "Max Working Set", value: TelemetryFormatters.bytes(store.hardwareProfile.gpuRecommendedMaxWorkingSetBytes))
-                StatCell(title: "In-Use GPU Mem", value: TelemetryFormatters.bytes(gpu.inUseSystemMemoryBytes))
-                StatCell(title: "Allocated GPU Mem", value: TelemetryFormatters.bytes(gpu.allocatedSystemMemoryBytes))
+                StatCell(title: store.t("Device Util"), value: String(format: "%.0f%%", gpu.deviceUtilizationPercent), accent: PulseTheme.gpuPurple)
+                StatCell(title: store.t("Renderer"), value: String(format: "%.0f%%", gpu.rendererUtilizationPercent))
+                StatCell(title: store.t("Tiler"), value: String(format: "%.0f%%", gpu.tilerUtilizationPercent))
+                StatCell(title: store.t("Max Working Set"), value: TelemetryFormatters.bytes(store.hardwareProfile.gpuRecommendedMaxWorkingSetBytes))
+                StatCell(title: store.t("In-Use GPU Mem"), value: TelemetryFormatters.bytes(gpu.inUseSystemMemoryBytes))
+                StatCell(title: store.t("Allocated GPU Mem"), value: TelemetryFormatters.bytes(gpu.allocatedSystemMemoryBytes))
             }
             .padding(14)
             .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: 10))
@@ -373,9 +380,9 @@ public struct PerformanceDashboardView: View {
         let disk = store.snapshot.disk
         return VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Disk (SSD)")
+                Text(store.t("Disk (SSD)"))
                     .font(.system(size: 26, weight: .bold))
-                Text("Apple Silicon NVMe Storage Throughput & Volumes")
+                Text(store.t("Apple Silicon NVMe Storage Throughput & Volumes"))
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
             }
@@ -383,12 +390,12 @@ public struct PerformanceDashboardView: View {
             LiveAreaChart(
                 series: [
                     ChartSeries(
-                        label: "Read (\(TelemetryFormatters.bytesPerSecond(disk.readBytesPerSec)))",
+                        label: "\(store.t("Read")) (\(TelemetryFormatters.bytesPerSecond(disk.readBytesPerSec)))",
                         values: store.diskReadHistory,
                         color: PulseTheme.diskGreen
                     ),
                     ChartSeries(
-                        label: "Write (\(TelemetryFormatters.bytesPerSecond(disk.writeBytesPerSec)))",
+                        label: "\(store.t("Write")) (\(TelemetryFormatters.bytesPerSecond(disk.writeBytesPerSec)))",
                         values: store.diskWriteHistory,
                         color: PulseTheme.powerAmber
                     )
@@ -399,17 +406,17 @@ public struct PerformanceDashboardView: View {
             .frame(height: 240)
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
-                StatCell(title: "Read Speed", value: TelemetryFormatters.bytesPerSecond(disk.readBytesPerSec), accent: PulseTheme.diskGreen)
-                StatCell(title: "Write Speed", value: TelemetryFormatters.bytesPerSecond(disk.writeBytesPerSec), accent: PulseTheme.powerAmber)
-                StatCell(title: "Read IOPS", value: String(format: "%.0f/s", disk.readOpsPerSec))
-                StatCell(title: "Write IOPS", value: String(format: "%.0f/s", disk.writeOpsPerSec))
+                StatCell(title: store.t("Read Speed"), value: TelemetryFormatters.bytesPerSecond(disk.readBytesPerSec), accent: PulseTheme.diskGreen)
+                StatCell(title: store.t("Write Speed"), value: TelemetryFormatters.bytesPerSecond(disk.writeBytesPerSec), accent: PulseTheme.powerAmber)
+                StatCell(title: store.t("Read IOPS"), value: String(format: "%.0f/s", disk.readOpsPerSec))
+                StatCell(title: store.t("Write IOPS"), value: String(format: "%.0f/s", disk.writeOpsPerSec))
             }
             .padding(14)
             .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: 10))
 
             if !disk.volumes.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Mounted Volumes")
+                    Text(store.t("Mounted Volumes"))
                         .font(.system(size: 13, weight: .semibold))
                     ForEach(disk.volumes) { vol in
                         VStack(alignment: .leading, spacing: 4) {
@@ -420,7 +427,7 @@ public struct PerformanceDashboardView: View {
                                     .font(.system(size: 11))
                                     .foregroundStyle(.secondary)
                                 Spacer()
-                                Text("\(TelemetryFormatters.bytes(vol.availableBytes)) free of \(TelemetryFormatters.bytes(vol.totalBytes))")
+                                Text(store.tf("%@ free of %@", TelemetryFormatters.bytes(vol.availableBytes), TelemetryFormatters.bytes(vol.totalBytes)))
                                     .font(.system(size: 11.5).monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }
@@ -441,9 +448,9 @@ public struct PerformanceDashboardView: View {
         let net = store.snapshot.network
         return VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Network")
+                Text(store.t("Network"))
                     .font(.system(size: 26, weight: .bold))
-                Text(net.primaryInterface?.displayName ?? "Active Network Interfaces")
+                Text(net.primaryInterface?.displayName ?? store.t("Active Network Interfaces"))
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
             }
@@ -451,12 +458,12 @@ public struct PerformanceDashboardView: View {
             LiveAreaChart(
                 series: [
                     ChartSeries(
-                        label: "Download (\(TelemetryFormatters.bitsPerSecond(net.totalDownloadBytesPerSec)))",
+                        label: "\(store.t("Download")) (\(TelemetryFormatters.bitsPerSecond(net.totalDownloadBytesPerSec)))",
                         values: store.netDownHistory,
                         color: PulseTheme.netDownCyan
                     ),
                     ChartSeries(
-                        label: "Upload (\(TelemetryFormatters.bitsPerSecond(net.totalUploadBytesPerSec)))",
+                        label: "\(store.t("Upload")) (\(TelemetryFormatters.bitsPerSecond(net.totalUploadBytesPerSec)))",
                         values: store.netUpHistory,
                         color: PulseTheme.netUpIndigo
                     )
@@ -467,7 +474,7 @@ public struct PerformanceDashboardView: View {
             .frame(height: 240)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Interfaces")
+                Text(store.t("Interfaces"))
                     .font(.system(size: 13, weight: .semibold))
                 ForEach(net.interfaces.prefix(6)) { iface in
                     HStack {
@@ -504,26 +511,26 @@ public struct PerformanceDashboardView: View {
         let power = store.snapshot.power
         return VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Power & Thermal")
+                Text(store.t("Power & Thermal"))
                     .font(.system(size: 26, weight: .bold))
-                Text("Apple Silicon Battery Health & System Thermal Pressure")
+                Text(store.t("Apple Silicon Battery Health & System Thermal Pressure"))
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
             }
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
                 StatCell(
-                    title: "Battery Level",
-                    value: power.batteryPercent.map { "\($0)%" } ?? "Desktop (AC)",
+                    title: store.t("Battery Level"),
+                    value: power.batteryPercent.map { "\($0)%" } ?? store.t("Desktop (AC)"),
                     accent: PulseTheme.powerAmber
                 )
                 StatCell(
-                    title: "Power Source",
-                    value: power.isPluggedIn ? (power.isCharging ? "AC (Charging)" : "AC Adapter") : "Battery"
+                    title: store.t("Power Source"),
+                    value: power.isPluggedIn ? store.t(power.isCharging ? "AC (Charging)" : "AC Adapter") : store.t("Battery")
                 )
-                ThermalStatCell(state: power.thermalState)
+                ThermalStatCell(title: store.t("Thermal State"), stateText: store.t(power.thermalState.rawValue), state: power.thermalState)
                 if let mins = power.timeRemainingMinutes {
-                    StatCell(title: power.isCharging ? "Time to Full" : "Time Remaining", value: "\(mins / 60)h \(mins % 60)m")
+                    StatCell(title: store.t(power.isCharging ? "Time to Full" : "Time Remaining"), value: "\(mins / 60)h \(mins % 60)m")
                 }
             }
             .padding(14)
@@ -604,15 +611,17 @@ private struct StatCell: View {
 }
 
 private struct ThermalStatCell: View {
+    let title: String
+    let stateText: String
     let state: ThermalStatus
 
     var body: some View {
         let color = PulseTheme.thermalColor(state)
         VStack(alignment: .leading, spacing: 4) {
-            Text("Thermal State")
+            Text(title)
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
-            Text(state.rawValue)
+            Text(stateText)
                 .font(.system(size: 12, weight: .semibold))
                 .padding(.horizontal, 9)
                 .padding(.vertical, 3)

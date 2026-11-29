@@ -154,7 +154,7 @@ struct PulseTaskWidgetView: View {
                 Text(entry.chipName)
                     .font(.system(size: 13.5, weight: .bold))
                 Spacer()
-                Text(entry.thermalState.rawValue)
+                Text(widgetL10n(entry.thermalState.rawValue))
                     .font(.system(size: 10.5, weight: .semibold))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
@@ -183,11 +183,11 @@ struct PulseTaskWidgetView: View {
 
                 VStack(alignment: .leading, spacing: 5) {
                     HStack {
-                        Text("Unified Memory")
+                        Text(widgetL10n("Unified Memory"))
                             .font(.system(size: 10.5))
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Text(entry.pressureLevel.rawValue)
+                        Text(widgetL10n(entry.pressureLevel.rawValue))
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(pressureColor)
                     }
@@ -199,7 +199,7 @@ struct PulseTaskWidgetView: View {
                         Text("GPU \(Int(entry.gpuPercent))%")
                             .foregroundStyle(Color(red: 0.68, green: 0.42, blue: 0.98))
                         Spacer()
-                        Text("Swap \(entry.swapUsedText)")
+                        Text("\(widgetL10n("Swap")) \(entry.swapUsedText)")
                             .foregroundStyle(.secondary)
                     }
                     .font(.system(size: 10.5, weight: .medium).monospacedDigit())
@@ -209,6 +209,38 @@ struct PulseTaskWidgetView: View {
         }
         .padding(14)
         .containerBackground(.fill.tertiary, for: .widget)
+    }
+
+    private func widgetL10n(_ key: String) -> String {
+        let code = Self.resolvedSystemLanguageCode()
+        if let path = Bundle.main.path(forResource: code, ofType: "lproj"),
+           let lproj = Bundle(path: path) {
+            return lproj.localizedString(forKey: key, value: key, table: nil)
+        }
+        if let enPath = Bundle.main.path(forResource: "en", ofType: "lproj"),
+           let enBundle = Bundle(path: enPath) {
+            return enBundle.localizedString(forKey: key, value: key, table: nil)
+        }
+        return key
+    }
+
+    private static func resolvedSystemLanguageCode() -> String {
+        for preferred in Locale.preferredLanguages {
+            let normalized = preferred.lowercased()
+            if normalized.hasPrefix("zh-hant") || normalized.hasPrefix("zh-tw") || normalized.hasPrefix("zh-hk") || normalized.hasPrefix("zh-mo") {
+                return "zh-Hant"
+            }
+            if normalized.hasPrefix("zh-hans") || normalized.hasPrefix("zh-cn") || normalized.hasPrefix("zh-sg") || normalized == "zh" {
+                return "zh-Hans"
+            }
+            if normalized.hasPrefix("ja") {
+                return "ja"
+            }
+            if normalized.hasPrefix("en") {
+                return "en"
+            }
+        }
+        return "en"
     }
 
     private var pressureColor: Color {

@@ -22,7 +22,7 @@ public struct DetailsTableView: View {
 
     public var body: some View {
         Table(filtered, selection: $selectedID) {
-            TableColumn("Name") { node in
+            TableColumn(store.t("Name")) { node in
                 Text(node.name)
                     .font(.system(size: 12, weight: .medium))
             }
@@ -41,44 +41,44 @@ public struct DetailsTableView: View {
             }
             .width(64)
 
-            TableColumn("User") { node in
+            TableColumn(store.t("User")) { node in
                 Text(node.user)
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
             .width(90)
 
-            TableColumn("Arch") { node in
+            TableColumn(store.t("Arch")) { node in
                 ArchitectureBadge(architecture: node.architecture)
             }
             .width(74)
 
-            TableColumn("CPU") { node in
+            TableColumn(store.t("CPU")) { node in
                 Text(String(format: "%.1f%%", node.cpuPercent))
                     .font(.system(size: 12).monospacedDigit())
             }
             .width(68)
 
-            TableColumn("Memory") { node in
+            TableColumn(store.t("Memory")) { node in
                 Text(TelemetryFormatters.bytes(node.memoryBytes))
                     .font(.system(size: 12).monospacedDigit())
             }
             .width(86)
 
-            TableColumn("Threads") { node in
+            TableColumn(store.t("Threads")) { node in
                 Text("\(node.threadCount)")
                     .font(.system(size: 12).monospacedDigit())
             }
             .width(62)
 
-            TableColumn("Nice") { node in
+            TableColumn(store.t("Nice")) { node in
                 Text("\(node.niceValue)")
                     .font(.system(size: 12).monospacedDigit())
                     .foregroundStyle(.secondary)
             }
             .width(48)
 
-            TableColumn("Path") { node in
+            TableColumn(store.t("Path")) { node in
                 Text(node.executablePath ?? "—")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
@@ -99,7 +99,7 @@ public struct UsersSummaryView: View {
 
     public var body: some View {
         Table(store.userSummaries) {
-            TableColumn("User") { item in
+            TableColumn(store.t("User")) { item in
                 HStack(spacing: 8) {
                     Image(systemName: "person.circle.fill")
                         .foregroundStyle(PulseTheme.pCoreBlue)
@@ -107,19 +107,19 @@ public struct UsersSummaryView: View {
                         .font(.system(size: 12.5, weight: .semibold))
                 }
             }
-            TableColumn("Processes") { item in
+            TableColumn(store.t("Processes")) { item in
                 Text("\(item.processCount)")
                     .font(.system(size: 12).monospacedDigit())
             }
-            TableColumn("CPU") { item in
+            TableColumn(store.t("CPU")) { item in
                 Text(String(format: "%.1f%%", item.cpuPercent))
                     .font(.system(size: 12).monospacedDigit())
             }
-            TableColumn("Memory") { item in
+            TableColumn(store.t("Memory")) { item in
                 Text(TelemetryFormatters.bytes(item.memoryBytes))
                     .font(.system(size: 12).monospacedDigit())
             }
-            TableColumn("Disk") { item in
+            TableColumn(store.t("Disk")) { item in
                 Text(TelemetryFormatters.bytesPerSecond(item.diskBytesPerSec))
                     .font(.system(size: 12).monospacedDigit())
             }
@@ -145,13 +145,13 @@ public struct StartupAppsView: View {
     public var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Startup Items & LaunchAgents (\(filtered.count))")
+                Text(store.tf("Startup Items & LaunchAgents (%d)", filtered.count))
                     .font(.system(size: 15, weight: .semibold))
                 Spacer()
                 Button {
                     Task { await store.refreshStartupEntries() }
                 } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise")
+                    Label(store.t("Refresh"), systemImage: "arrow.clockwise")
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
@@ -163,22 +163,23 @@ public struct StartupAppsView: View {
             Divider()
 
             Table(filtered) {
-                TableColumn("Label") { item in
+                TableColumn(store.t("Label")) { item in
                     Text(item.label)
                         .font(.system(size: 12, weight: .medium))
                 }
                 .width(min: 180, ideal: 240)
 
-                TableColumn("Domain") { item in
-                    Text(item.domain.rawValue)
+                TableColumn(store.t("Domain")) { item in
+                    Text(store.t(item.domain.rawValue))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
                 .width(140)
 
-                TableColumn("Status") { item in
+                TableColumn(store.t("Status")) { item in
                     let active = !item.isDisabled && item.runAtLoad
-                    Text(item.isDisabled ? "Disabled" : (item.runAtLoad ? "Run at Load" : "On Demand"))
+                    let label = item.isDisabled ? "Disabled" : (item.runAtLoad ? "Run at Load" : "On Demand")
+                    Text(store.t(label))
                         .font(.system(size: 11, weight: .medium))
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
@@ -187,7 +188,7 @@ public struct StartupAppsView: View {
                 }
                 .width(105)
 
-                TableColumn("Program") { item in
+                TableColumn(store.t("Program")) { item in
                     Text(item.program)
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
@@ -203,7 +204,7 @@ public struct StartupAppsView: View {
                         Image(systemName: "folder")
                     }
                     .buttonStyle(.borderless)
-                    .help("Reveal .plist in Finder")
+                    .help(store.t("Reveal .plist in Finder"))
                 }
                 .width(34)
             }

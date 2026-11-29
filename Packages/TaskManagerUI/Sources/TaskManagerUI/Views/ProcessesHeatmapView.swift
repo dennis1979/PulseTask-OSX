@@ -25,11 +25,10 @@ public struct ProcessesHeatmapView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            // Action header bar
             HStack(spacing: 12) {
-                Text("Processes")
+                Text(store.t("Processes"))
                     .font(.system(size: 16, weight: .bold))
-                Text("\(store.processSnapshot.totalProcessCount) processes · \(store.processSnapshot.totalThreadCount) threads")
+                Text(store.tf("%d processes · %d threads", store.processSnapshot.totalProcessCount, store.processSnapshot.totalThreadCount))
                     .font(.system(size: 11.5).monospacedDigit())
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -41,7 +40,7 @@ public struct ProcessesHeatmapView: View {
                         .lineLimit(1)
                 }
 
-                Button("Inspect") {
+                Button(store.t("Inspect")) {
                     guard let pid = selectedPID,
                           let node = store.processSnapshot.flatProcesses.first(where: { $0.pid == pid }) else { return }
                     Task { await store.inspect(node: node) }
@@ -50,7 +49,7 @@ public struct ProcessesHeatmapView: View {
                 .controlSize(.small)
                 .disabled(selectedPID == nil)
 
-                Button("End Task") {
+                Button(store.t("End Task")) {
                     guard let pid = selectedPID else { return }
                     Task { await store.performProcessAction(.terminate, pid: pid) }
                 }
@@ -65,20 +64,19 @@ public struct ProcessesHeatmapView: View {
 
             Divider()
 
-            // Column headers
             HStack(spacing: 0) {
-                sortableHeader("Name", column: .name, alignment: .leading)
+                sortableHeader(store.t("Name"), column: .name, alignment: .leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.leading, 12)
-                Text("Arch")
+                Text(store.t("Arch"))
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: 72, alignment: .center)
-                sortableHeader("CPU", column: .cpu, alignment: .trailing)
+                sortableHeader(store.t("CPU"), column: .cpu, alignment: .trailing)
                     .frame(width: 84, alignment: .trailing)
-                sortableHeader("Memory", column: .memory, alignment: .trailing)
+                sortableHeader(store.t("Memory"), column: .memory, alignment: .trailing)
                     .frame(width: 96, alignment: .trailing)
-                sortableHeader("Disk", column: .disk, alignment: .trailing)
+                sortableHeader(store.t("Disk"), column: .disk, alignment: .trailing)
                     .frame(width: 96, alignment: .trailing)
             }
             .padding(.vertical, 7)
@@ -90,7 +88,7 @@ public struct ProcessesHeatmapView: View {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     let apps = filteredAndSorted(store.processSnapshot.groupedApps)
-                    groupHeader(title: "Apps (\(apps.count))", isExpanded: $showAppsGroup)
+                    groupHeader(title: "\(store.t("Apps")) (\(apps.count))", isExpanded: $showAppsGroup)
                     if showAppsGroup {
                         ForEach(apps) { app in
                             processRow(app, isChild: false)
@@ -103,7 +101,7 @@ public struct ProcessesHeatmapView: View {
                     }
 
                     let background = filteredAndSorted(store.processSnapshot.backgroundProcesses)
-                    groupHeader(title: "Background Processes (\(background.count))", isExpanded: $showBackgroundGroup)
+                    groupHeader(title: "\(store.t("Background Processes")) (\(background.count))", isExpanded: $showBackgroundGroup)
                     if showBackgroundGroup {
                         ForEach(background) { proc in
                             processRow(proc, isChild: false)
@@ -111,7 +109,7 @@ public struct ProcessesHeatmapView: View {
                     }
 
                     let system = filteredAndSorted(store.processSnapshot.systemProcesses)
-                    groupHeader(title: "macOS System (\(system.count))", isExpanded: $showSystemGroup)
+                    groupHeader(title: "\(store.t("macOS System")) (\(system.count))", isExpanded: $showSystemGroup)
                     if showSystemGroup {
                         ForEach(system) { proc in
                             processRow(proc, isChild: false)
@@ -233,34 +231,34 @@ public struct ProcessesHeatmapView: View {
             selectedPID = node.pid
         }
         .contextMenu {
-            Button("Inspect Open Files & Sockets") {
+            Button(store.t("Inspect Open Files & Sockets")) {
                 Task { await store.inspect(node: node) }
             }
             Divider()
-            Button("End Task (SIGTERM)") {
+            Button(store.t("End Task (SIGTERM)")) {
                 Task { await store.performProcessAction(.terminate, pid: node.pid) }
             }
-            Button("Force Quit (SIGKILL)") {
+            Button(store.t("Force Quit (SIGKILL)")) {
                 Task { await store.performProcessAction(.forceTerminate, pid: node.pid) }
             }
             Divider()
-            Button("Suspend (SIGSTOP)") {
+            Button(store.t("Suspend (SIGSTOP)")) {
                 Task { await store.performProcessAction(.suspend, pid: node.pid) }
             }
-            Button("Resume (SIGCONT)") {
+            Button(store.t("Resume (SIGCONT)")) {
                 Task { await store.performProcessAction(.resume, pid: node.pid) }
             }
             Divider()
             if let path = node.executablePath {
-                Button("Reveal in Finder") {
+                Button(store.t("Reveal in Finder")) {
                     WorkspaceAppCollector.revealInFinder(url: node.bundleURL ?? URL(fileURLWithPath: path))
                 }
-                Button("Copy Executable Path") {
+                Button(store.t("Copy Executable Path")) {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(path, forType: .string)
                 }
             }
-            Button("Copy PID (\(node.pid))") {
+            Button(store.tf("Copy PID (%d)", node.pid)) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString("\(node.pid)", forType: .string)
             }

@@ -11,37 +11,43 @@ public struct SettingsView: View {
     public var body: some View {
         TabView {
             generalTab
-                .tabItem { Label("General", systemImage: "gearshape") }
+                .tabItem { Label(store.t("General"), systemImage: "gearshape") }
 
             menuBarTab
-                .tabItem { Label("Menu Bar", systemImage: "menubar.rectangle") }
+                .tabItem { Label(store.t("Menu Bar"), systemImage: "menubar.rectangle") }
 
             alertsTab
-                .tabItem { Label("Alerts", systemImage: "bell.badge") }
+                .tabItem { Label(store.t("Alerts"), systemImage: "bell.badge") }
         }
-        .frame(width: 480, height: 340)
+        .frame(width: 500, height: 360)
     }
 
     private var generalTab: some View {
         Form {
-            Picker("Update Speed", selection: $store.refreshInterval) {
+            Picker(store.t("Language"), selection: $store.appLanguage) {
+                ForEach(AppLanguage.allCases) { lang in
+                    Text(lang == .system ? store.t("System Default") : lang.displayName).tag(lang)
+                }
+            }
+
+            Picker(store.t("Update Speed"), selection: $store.refreshInterval) {
                 ForEach(RefreshInterval.allCases) { rate in
-                    Text(rate.label).tag(rate)
+                    Text(store.t(rate.label)).tag(rate)
                 }
             }
 
-            Picker("Appearance", selection: $store.appearanceMode) {
+            Picker(store.t("Appearance"), selection: $store.appearanceMode) {
                 ForEach(AppearanceMode.allCases) { mode in
-                    Text(mode.rawValue).tag(mode)
+                    Text(store.t(mode.rawValue)).tag(mode)
                 }
             }
 
-            Toggle("Always on Top", isOn: $store.isAlwaysOnTop)
+            Toggle(store.t("Always on Top"), isOn: $store.isAlwaysOnTop)
 
-            Section("Edition") {
-                LabeledContent("Build", value: store.capabilities.editionName)
-                LabeledContent("Chip", value: store.hardwareProfile.chipName)
-                LabeledContent("Architecture", value: "Apple Silicon (arm64)")
+            Section(store.t("Edition")) {
+                LabeledContent(store.t("Build"), value: store.t(store.capabilities.editionName))
+                LabeledContent(store.t("Chip"), value: store.hardwareProfile.chipName)
+                LabeledContent(store.t("Architecture"), value: "Apple Silicon (arm64)")
             }
         }
         .formStyle(.grouped)
@@ -49,11 +55,11 @@ public struct SettingsView: View {
 
     private var menuBarTab: some View {
         Form {
-            Section("Visible Menu Bar Metrics") {
-                Toggle("Show CPU Utilization (%)", isOn: $store.showMenuBarCPU)
-                Toggle("Show Unified Memory (%)", isOn: $store.showMenuBarMemory)
-                Toggle("Show Apple GPU (%)", isOn: $store.showMenuBarGPU)
-                Toggle("Show Network Speed", isOn: $store.showMenuBarNetwork)
+            Section(store.t("Visible Menu Bar Metrics")) {
+                Toggle(store.t("Show CPU Utilization (%)"), isOn: $store.showMenuBarCPU)
+                Toggle(store.t("Show Unified Memory (%)"), isOn: $store.showMenuBarMemory)
+                Toggle(store.t("Show Apple GPU (%)"), isOn: $store.showMenuBarGPU)
+                Toggle(store.t("Show Network Speed"), isOn: $store.showMenuBarNetwork)
             }
         }
         .formStyle(.grouped)
@@ -62,18 +68,18 @@ public struct SettingsView: View {
     private var alertsTab: some View {
         VStack(alignment: .leading, spacing: 12) {
             Form {
-                Toggle("Alert on Memory Pressure Warning / Critical", isOn: $store.alertsEnabled)
-                Toggle("Alert on Serious / Critical Thermal Throttling", isOn: $store.thermalAlertsEnabled)
+                Toggle(store.t("Alert on Memory Pressure Warning / Critical"), isOn: $store.alertsEnabled)
+                Toggle(store.t("Alert on Serious / Critical Thermal Throttling"), isOn: $store.thermalAlertsEnabled)
             }
             .formStyle(.grouped)
             .frame(height: 110)
 
             HStack {
-                Text("Recent Alerts (\(store.alertEvents.count))")
+                Text(store.tf("Recent Alerts (%d)", store.alertEvents.count))
                     .font(.system(size: 12.5, weight: .semibold))
                 Spacer()
                 if !store.alertEvents.isEmpty {
-                    Button("Clear") {
+                    Button(store.t("Clear")) {
                         store.alertEvents.removeAll()
                     }
                     .buttonStyle(.borderless)
@@ -83,7 +89,7 @@ public struct SettingsView: View {
             .padding(.horizontal, 18)
 
             if store.alertEvents.isEmpty {
-                Text("No pressure or thermal anomalies detected during this session.")
+                Text(store.t("No pressure or thermal anomalies detected during this session."))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 18)
