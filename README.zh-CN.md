@@ -21,19 +21,19 @@
 ```bash
 # 订阅 Tap 并安装
 brew tap dennis1979/pulsetask https://github.com/dennis1979/PulseTask-OSX.git
-brew install --cask --no-quarantine dennis1979/pulsetask/pulsetask
+brew install --cask dennis1979/pulsetask/pulsetask
 ```
 
 其他常用 Homebrew 管理命令：
 ```bash
 # 升级至最新版本
-brew upgrade --cask --no-quarantine dennis1979/pulsetask/pulsetask
+brew upgrade --cask dennis1979/pulsetask/pulsetask
 
 # 查看当前版本与 Cask 信息
 brew info --cask dennis1979/pulsetask/pulsetask
 
 # 强制重新下载并覆盖安装
-brew reinstall --cask --no-quarantine dennis1979/pulsetask/pulsetask
+brew reinstall --cask dennis1979/pulsetask/pulsetask
 
 # 卸载应用（保留个人偏好设置）
 brew uninstall --cask dennis1979/pulsetask/pulsetask
@@ -49,10 +49,7 @@ brew untap dennis1979/pulsetask
 
 1. 前往 **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** 下载最新版 **`PulseTask-<version>-arm64.dmg`**（或 `.zip`）。
 2. 打开 `.dmg` 并将 **`PulseTask.app`** 拖入 **`应用程序 (Applications)`** 文件夹。
-3. 首次打开若遇到 macOS Gatekeeper 提示（未公证构建），请先点击 **完成**，然后前往 **系统设置 → 隐私与安全性** 点击 **仍要打开**，或在终端执行：
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/PulseTask.app
-   ```
+3. 直接打开 **PulseTask** 即可使用 —— 官方发行版已完成 **Apple Developer ID 签名与 Apple 公证（Notarized）**。
 
 ---
 

@@ -21,19 +21,19 @@
 ```bash
 # Tap を追加してインストール
 brew tap dennis1979/pulsetask https://github.com/dennis1979/PulseTask-OSX.git
-brew install --cask --no-quarantine dennis1979/pulsetask/pulsetask
+brew install --cask dennis1979/pulsetask/pulsetask
 ```
 
 その他の便利な Homebrew 管理コマンド：
 ```bash
 # 最新版へアップグレード
-brew upgrade --cask --no-quarantine dennis1979/pulsetask/pulsetask
+brew upgrade --cask dennis1979/pulsetask/pulsetask
 
 # バージョンと Cask 情報を確認
 brew info --cask dennis1979/pulsetask/pulsetask
 
 # 強制再インストール
-brew reinstall --cask --no-quarantine dennis1979/pulsetask/pulsetask
+brew reinstall --cask dennis1979/pulsetask/pulsetask
 
 # アンインストール（設定ファイルは保持）
 brew uninstall --cask dennis1979/pulsetask/pulsetask
@@ -49,10 +49,7 @@ brew untap dennis1979/pulsetask
 
 1. **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** から最新の **`PulseTask-<version>-arm64.dmg`**（または `.zip`）をダウンロードします。
 2. `.dmg` を開き、**`PulseTask.app`** を **`アプリケーション (Applications)`** フォルダにドラッグします。
-3. 初回起動時に Gatekeeper の警告が表示された場合は **完了** をクリックし、**システム設定 → プライバシーとセキュリティ** から **このまま開く** を選択するか、以下を実行してください：
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/PulseTask.app
-   ```
+3. そのまま **PulseTask** を起動できます（公式リリースは **Apple Developer ID 署名および Apple 公証（Notarized）済み** です）。
 
 ---
 

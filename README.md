@@ -21,19 +21,19 @@ PulseTask is distributed exclusively via **[GitHub Releases](https://github.com/
 ```bash
 # Add tap and install
 brew tap dennis1979/pulsetask https://github.com/dennis1979/PulseTask-OSX.git
-brew install --cask --no-quarantine dennis1979/pulsetask/pulsetask
+brew install --cask dennis1979/pulsetask/pulsetask
 ```
 
 Other useful Homebrew commands:
 ```bash
 # Upgrade to the latest release
-brew upgrade --cask --no-quarantine dennis1979/pulsetask/pulsetask
+brew upgrade --cask dennis1979/pulsetask/pulsetask
 
 # Check installed version & cask details
 brew info --cask dennis1979/pulsetask/pulsetask
 
 # Force reinstall
-brew reinstall --cask --no-quarantine dennis1979/pulsetask/pulsetask
+brew reinstall --cask dennis1979/pulsetask/pulsetask
 
 # Uninstall (keep preferences)
 brew uninstall --cask dennis1979/pulsetask/pulsetask
@@ -49,10 +49,7 @@ brew untap dennis1979/pulsetask
 
 1. Download the latest **`PulseTask-<version>-arm64.dmg`** (or `.zip`) from **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)**.
 2. Open the `.dmg` and drag **`PulseTask.app`** into **`Applications`**.
-3. On first launch (if not Apple-notarized), click **Done** on the Gatekeeper dialog, then open **System Settings → Privacy & Security** and click **Open Anyway** (or run):
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/PulseTask.app
-   ```
+3. Launch **PulseTask** directly — official releases are signed with **Apple Developer ID** and **Notarized by Apple**.
 
 ---
 
