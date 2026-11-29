@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Resolve release version and tag
         id: meta
@@ -70,6 +72,7 @@ jobs:
           fi
 
       - name: Build and package DMG + ZIP + SHA256SUMS
+        id: build
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
@@ -77,6 +80,8 @@ jobs:
         run: |
           chmod +x scripts/build-release.sh
           ./scripts/build-release.sh "${{ steps.meta.outputs.version }}" "${GITHUB_RUN_NUMBER}"
+          DMG_SHA256="$(shasum -a 256 "dist/PulseTask-${{ steps.meta.outputs.version }}-arm64.dmg" | awk '{print $1}')"
+          echo "dmg_sha256=${DMG_SHA256}" >> "${GITHUB_OUTPUT}"
 
       - name: Upload workflow build artifacts
         uses: actions/upload-artifact@v4
@@ -100,9 +105,60 @@ jobs:
           body: |
             ## PulseTask ${{ steps.meta.outputs.tag }} (macOS 15+ · Apple Silicon)
 
-            ### Downloads
+            ### Install via Homebrew
+            ```bash
+            brew tap dennis1979/pulsetask https://github.com/dennis1979/PulseTask-OSX.git
+            brew install --cask --no-quarantine dennis1979/pulsetask/pulsetask
+            ```
+
+            ### Direct Downloads
             - **`PulseTask-${{ steps.meta.outputs.version }}-arm64.dmg`** — Drag `PulseTask.app` to Applications
             - **`PulseTask-${{ steps.meta.outputs.version }}-arm64.zip`** — Standalone `.app` archive
             - **`SHA256SUMS.txt`** — SHA-256 verification checksums
 
-            > **Note on first launch (unsigned/ad-hoc builds):** If macOS Gatekeeper warns on first open, right-click `PulseTask.app` → **Open**, or run `xattr -dr com.apple.quarantine /Applications/PulseTask.app`.
+            > **First launch (unsigned/ad-hoc builds):** If macOS Gatekeeper warns on first open, right-click `PulseTask.app` → **Open**, or run `xattr -dr com.apple.quarantine /Applications/PulseTask.app`.
+
+      - name: Update Homebrew Cask in main branch
+        env:
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+          DMG_SHA256: ${{ steps.build.outputs.dmg_sha256 }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+
+          python3 - <<'PY'
+          import os, pathlib, re
+          version = os.environ["RELEASE_VERSION"]
+          sha256 = os.environ["DMG_SHA256"]
+          p = pathlib.Path("Casks/pulsetask.rb")
+          text = p.read_text(encoding="utf-8")
+          text = re.sub(r'version "[^"]+"', f'version "{version}"', text, count=1)
+          text = re.sub(r'sha256 "[^"]+"', f'sha256 "{sha256}"', text, count=1)
+          p.write_text(text, encoding="utf-8")
+          PY
+
+          if ! git diff --quiet Casks/pulsetask.rb; then
+            git add Casks/pulsetask.rb
+            git commit -m "chore(cask): update pulsetask to v${RELEASE_VERSION} [skip ci]"
+            git push origin main
+          fi
+
+      - name: Sync Homebrew Cask to dennis1979/homebrew-tap (optional)
+        if: ${{ secrets.HOMEBREW_TAP_TOKEN != '' }}
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/dennis1979/homebrew-tap.git" "${RUNNER_TEMP}/homebrew-tap"
+          mkdir -p "${RUNNER_TEMP}/homebrew-tap/Casks"
+          cp Casks/pulsetask.rb "${RUNNER_TEMP}/homebrew-tap/Casks/pulsetask.rb"
+          cd "${RUNNER_TEMP}/homebrew-tap"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet || [[ -n "$(git status --porcelain)" ]]; then
+            git add Casks/pulsetask.rb
+            git commit -m "pulsetask ${VERSION}"
+            git push origin HEAD
+          fi

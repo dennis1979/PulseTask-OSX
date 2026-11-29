@@ -16,6 +16,15 @@
 
 ## ダウンロードとインストール
 
+### 方法 1：Homebrew でインストール（推奨）
+
+```bash
+brew tap dennis1979/pulsetask https://github.com/dennis1979/PulseTask-OSX.git
+brew install --cask --no-quarantine dennis1979/pulsetask/pulsetask
+```
+
+### 方法 2：手動ダウンロード（GitHub Releases）
+
 1. **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** から最新の **`PulseTask-<version>-arm64.dmg`**（または `.zip`）をダウンロードします。
 2. `.dmg` を開き、**`PulseTask.app`** を **`アプリケーション (Applications)`** フォルダにドラッグします。
 3. 初回起動時に Gatekeeper の警告が表示された場合は、`PulseTask.app` を右クリック → **開く** を選択するか、以下を実行してください：

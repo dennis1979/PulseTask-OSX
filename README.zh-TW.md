@@ -16,6 +16,20 @@
 
 ## 下載與安裝
 
+### 方式一：透過 Homebrew 安裝（推薦）
+
+```bash
+brew tap dennis1979/pulsetask https://github.com/dennis1979/PulseTask-OSX.git
+brew install --cask --no-quarantine dennis1979/pulsetask/pulsetask
+```
+
+日後更新：
+```bash
+brew upgrade --cask --no-quarantine dennis1979/pulsetask/pulsetask
+```
+
+### 方式二：手動下載（GitHub Releases）
+
 1. 前往 **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** 下載最新版 **`PulseTask-<version>-arm64.dmg`**（或 `.zip`）。
 2. 開啟 `.dmg` 並將 **`PulseTask.app`** 拖曳至 **`應用程式 (Applications)`** 資料夾。
 3. 首次開啟若遇到 macOS 安全性提示（未公證版本），請在 `PulseTask.app` 上按右鍵 → **打開**，或於終端機執行：
