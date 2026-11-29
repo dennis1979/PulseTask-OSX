@@ -81,7 +81,10 @@ public final class StatusBarController: NSObject {
                 statusItem = item
                 store.start()
             }
-            statusItem?.button?.title = " " + menuBarSummary()
+            let newTitle = " " + menuBarSummary()
+            if statusItem?.button?.title != newTitle {
+                statusItem?.button?.title = newTitle
+            }
         } else {
             closePopoverIfNeeded()
             if let existing = statusItem {

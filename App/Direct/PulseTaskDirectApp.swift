@@ -14,6 +14,6 @@ struct PulseTaskDirectApp: App {
     )
 
     var body: some Scene {
-        PulseTaskRootScenes(store: store)
+        PulseTaskRootScenes(store: store, appDelegate: appDelegate)
     }
 }

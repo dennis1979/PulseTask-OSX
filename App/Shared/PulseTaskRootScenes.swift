@@ -3,8 +3,8 @@ import AppleSiliconTelemetry
 import SwiftUI
 import TaskManagerUI
 
-/// Disables macOS window tabbing and strips system-injected Tab Bar / Full Screen items
-/// from the macOS View (顯示方式) menu so only PulseTask's view modes are shown.
+/// Single-instance AppKit delegate owning the View menu sanitizer and the single `StatusBarController`.
+/// Owning `StatusBarController` here guarantees it is NEVER recreated when SwiftUI re-evaluates `Scene.init`.
 @MainActor
 public final class PulseTaskAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let blockedSelectors: Set<Selector> = [
@@ -15,9 +15,26 @@ public final class PulseTaskAppDelegate: NSObject, NSApplicationDelegate, NSMenu
         #selector(NSWindow.runToolbarCustomizationPalette(_:))
     ]
 
+    private var statusBarController: StatusBarController?
+
     public override init() {
         super.init()
         NSWindow.allowsAutomaticWindowTabbing = false
+    }
+
+    public func ensureStatusBarController(
+        store: TelemetryStore,
+        openMainWindow: @escaping () -> Void,
+        openSettings: @escaping () -> Void
+    ) {
+        if statusBarController == nil {
+            statusBarController = StatusBarController(store: store)
+        }
+        statusBarController?.configureActions(
+            openMainWindow: openMainWindow,
+            openSettings: openSettings
+        )
+        statusBarController?.closePopoverIfNeeded()
     }
 
     public func applicationWillFinishLaunching(_ notification: Notification) {
@@ -76,13 +93,13 @@ public final class PulseTaskAppDelegate: NSObject, NSApplicationDelegate, NSMenu
 
 public struct PulseTaskRootScenes: Scene {
     @Bindable var store: TelemetryStore
-    @State private var statusBarController: StatusBarController
+    public let appDelegate: PulseTaskAppDelegate
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
 
-    public init(store: TelemetryStore) {
+    public init(store: TelemetryStore, appDelegate: PulseTaskAppDelegate) {
         self.store = store
-        self._statusBarController = State(initialValue: StatusBarController(store: store))
+        self.appDelegate = appDelegate
     }
 
     public var body: some Scene {
@@ -91,11 +108,11 @@ public struct PulseTaskRootScenes: Scene {
                 .preferredColorScheme(resolvedColorScheme)
                 .environment(\.locale, store.activeLocale)
                 .onAppear {
-                    statusBarController.configureActions(
+                    appDelegate.ensureStatusBarController(
+                        store: store,
                         openMainWindow: { openWindow(id: "main") },
                         openSettings: { openSettings() }
                     )
-                    statusBarController.closePopoverIfNeeded()
                 }
         }
         .windowStyle(.hiddenTitleBar)
