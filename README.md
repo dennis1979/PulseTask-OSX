@@ -49,7 +49,7 @@ brew untap dennis1979/pulsetask
 
 1. Download the latest **`PulseTask-<version>-arm64.dmg`** (or `.zip`) from **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)**.
 2. Open the `.dmg` and drag **`PulseTask.app`** into **`Applications`**.
-3. On first launch (if not Apple-notarized), right-click `PulseTask.app` → **Open**, or run:
+3. On first launch (if not Apple-notarized), click **Done** on the Gatekeeper dialog, then open **System Settings → Privacy & Security** and click **Open Anyway** (or run):
    ```bash
    xattr -dr com.apple.quarantine /Applications/PulseTask.app
    ```

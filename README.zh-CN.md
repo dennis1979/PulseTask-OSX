@@ -49,7 +49,7 @@ brew untap dennis1979/pulsetask
 
 1. 前往 **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** 下载最新版 **`PulseTask-<version>-arm64.dmg`**（或 `.zip`）。
 2. 打开 `.dmg` 并将 **`PulseTask.app`** 拖入 **`应用程序 (Applications)`** 文件夹。
-3. 首次打开若遇到 macOS 安全提示（未公证构建），请右键 `PulseTask.app` → **打开**，或在终端执行：
+3. 首次打开若遇到 macOS Gatekeeper 提示（未公证构建），请先点击 **完成**，然后前往 **系统设置 → 隐私与安全性** 点击 **仍要打开**，或在终端执行：
    ```bash
    xattr -dr com.apple.quarantine /Applications/PulseTask.app
    ```

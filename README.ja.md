@@ -49,7 +49,7 @@ brew untap dennis1979/pulsetask
 
 1. **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** から最新の **`PulseTask-<version>-arm64.dmg`**（または `.zip`）をダウンロードします。
 2. `.dmg` を開き、**`PulseTask.app`** を **`アプリケーション (Applications)`** フォルダにドラッグします。
-3. 初回起動時に Gatekeeper の警告が表示された場合は、`PulseTask.app` を右クリック → **開く** を選択するか、以下を実行してください：
+3. 初回起動時に Gatekeeper の警告が表示された場合は **完了** をクリックし、**システム設定 → プライバシーとセキュリティ** から **このまま開く** を選択するか、以下を実行してください：
    ```bash
    xattr -dr com.apple.quarantine /Applications/PulseTask.app
    ```

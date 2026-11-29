@@ -120,7 +120,7 @@ jobs:
             - **`PulseTask-${{ steps.meta.outputs.version }}-arm64.zip`** — Standalone `.app` archive
             - **`SHA256SUMS.txt`** — SHA-256 verification checksums
 
-            > **First launch (unsigned/ad-hoc builds):** If macOS Gatekeeper warns on first open, right-click `PulseTask.app` → **Open**, or run `xattr -dr com.apple.quarantine /Applications/PulseTask.app`.
+            > **First launch (unsigned/ad-hoc builds on macOS 15+):** Click **Done** on the Gatekeeper dialog, then open **System Settings → Privacy & Security → Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/PulseTask.app`.
 
       - name: Update Homebrew Cask in main branch
         env:
