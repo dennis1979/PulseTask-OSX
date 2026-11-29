@@ -24,17 +24,12 @@ public final class PulseTaskAppDelegate: NSObject, NSApplicationDelegate, NSMenu
 
     public func ensureStatusBarController(
         store: TelemetryStore,
-        openMainWindow: @escaping () -> Void,
-        openSettings: @escaping () -> Void
+        openMainWindow: @escaping () -> Void
     ) {
         if statusBarController == nil {
             statusBarController = StatusBarController(store: store)
         }
-        statusBarController?.configureActions(
-            openMainWindow: openMainWindow,
-            openSettings: openSettings
-        )
-        statusBarController?.closePopoverIfNeeded()
+        statusBarController?.configureActions(openMainWindow: openMainWindow)
     }
 
     public func applicationWillFinishLaunching(_ notification: Notification) {
@@ -95,7 +90,6 @@ public struct PulseTaskRootScenes: Scene {
     @Bindable var store: TelemetryStore
     public let appDelegate: PulseTaskAppDelegate
     @Environment(\.openWindow) private var openWindow
-    @Environment(\.openSettings) private var openSettings
 
     public init(store: TelemetryStore, appDelegate: PulseTaskAppDelegate) {
         self.store = store
@@ -110,8 +104,7 @@ public struct PulseTaskRootScenes: Scene {
                 .onAppear {
                     appDelegate.ensureStatusBarController(
                         store: store,
-                        openMainWindow: { openWindow(id: "main") },
-                        openSettings: { openSettings() }
+                        openMainWindow: { openWindow(id: "main") }
                     )
                 }
         }

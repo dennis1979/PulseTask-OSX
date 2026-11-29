@@ -4,40 +4,23 @@ import Observation
 import SwiftUI
 import TaskManagerUI
 
-/// Native AppKit Menu Bar controller (`NSStatusItem` + `NSPopover`).
-/// Clicking the menu bar item focuses the main window if it is already open;
-/// otherwise, it toggles the floating telemetry popover so there is never a duplicate floating view.
+/// Native AppKit Menu Bar live monitor (`NSStatusItem`).
+/// Clicking the status item directly opens or focuses the PulseTask main window (no menu bar popover).
 @MainActor
 public final class StatusBarController: NSObject {
     private let store: TelemetryStore
     private var statusItem: NSStatusItem?
-    private let popover = NSPopover()
-    private var hostingController: NSHostingController<AnyView>?
     private var observationTask: Task<Void, Never>?
     private var openMainWindowAction: (() -> Void)?
-    private var openSettingsAction: (() -> Void)?
 
     public init(store: TelemetryStore) {
         self.store = store
         super.init()
-        popover.behavior = .transient
-        popover.animates = false
         startObservingStore()
     }
 
-    public func configureActions(
-        openMainWindow: @escaping () -> Void,
-        openSettings: @escaping () -> Void
-    ) {
+    public func configureActions(openMainWindow: @escaping () -> Void) {
         self.openMainWindowAction = openMainWindow
-        self.openSettingsAction = openSettings
-        refreshPopoverContent()
-    }
-
-    public func closePopoverIfNeeded() {
-        if popover.isShown {
-            popover.performClose(nil)
-        }
     }
 
     private func startObservingStore() {
@@ -53,8 +36,6 @@ public final class StatusBarController: NSObject {
                         _ = self.store.showMenuBarGPU
                         _ = self.store.showMenuBarNetwork
                         _ = self.store.snapshot
-                        _ = self.store.appearanceMode
-                        _ = self.store.appLanguage
                     } onChange: {
                         continuation.resume()
                     }
@@ -86,7 +67,6 @@ public final class StatusBarController: NSObject {
                 statusItem?.button?.title = newTitle
             }
         } else {
-            closePopoverIfNeeded()
             if let existing = statusItem {
                 NSStatusBar.system.removeStatusItem(existing)
                 statusItem = nil
@@ -112,100 +92,26 @@ public final class StatusBarController: NSObject {
     }
 
     @objc private func handleStatusItemClick(_ sender: Any?) {
-        // If the main PulseTask window is already open and visible, focus it instead of showing a second floating popover.
-        if let mainWindow = findOpenMainWindow() {
-            closePopoverIfNeeded()
-            NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate(ignoringOtherApps: true)
+        if let mainWindow = findMainWindow() {
+            if mainWindow.isMiniaturized {
+                mainWindow.deminiaturize(nil)
+            }
             mainWindow.makeKeyAndOrderFront(nil)
-            return
-        }
-
-        // Main window is not open -> toggle the floating Menu Bar popover.
-        guard let button = statusItem?.button else { return }
-        if popover.isShown {
-            popover.performClose(sender)
         } else {
-            refreshPopoverContent()
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-            popover.contentViewController?.view.window?.makeKey()
+            openMainWindowAction?()
         }
     }
 
-    private func findOpenMainWindow() -> NSWindow? {
+    private func findMainWindow() -> NSWindow? {
         NSApp.windows.first { window in
-            guard window.isVisible, !window.isMiniaturized else { return false }
             guard !(window is NSPanel) else { return false }
             let id = window.identifier?.rawValue ?? ""
             if id.contains("Settings") || id.contains("settings") {
                 return false
             }
+            guard window.isVisible || window.isMiniaturized else { return false }
             return id.contains("main") || window.title == "PulseTask"
-        }
-    }
-
-    private func refreshPopoverContent() {
-        let rootView = AnyView(
-            PopoverHostWrapper(
-                store: store,
-                onOpenMainWindow: { [weak self] in
-                    guard let self else { return }
-                    self.closePopoverIfNeeded()
-                    self.store.restoreFullMode()
-                    NSApp.activate(ignoringOtherApps: true)
-                    if let existing = self.findOpenMainWindow() {
-                        existing.makeKeyAndOrderFront(nil)
-                    } else {
-                        self.openMainWindowAction?()
-                    }
-                },
-                onOpenSettings: { [weak self] in
-                    guard let self else { return }
-                    self.closePopoverIfNeeded()
-                    NSApp.activate(ignoringOtherApps: true)
-                    if let openSettingsAction = self.openSettingsAction {
-                        openSettingsAction()
-                    } else {
-                        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
-                    }
-                }
-            )
-        )
-
-        if let hc = hostingController {
-            hc.rootView = rootView
-        } else {
-            let hc = NSHostingController(rootView: rootView)
-            hc.sizingOptions = [.preferredContentSize]
-            hostingController = hc
-            popover.contentViewController = hc
-        }
-    }
-}
-
-private struct PopoverHostWrapper: View {
-    @Bindable var store: TelemetryStore
-    let onOpenMainWindow: () -> Void
-    let onOpenSettings: () -> Void
-
-    var body: some View {
-        MenuBarPopoverView(
-            store: store,
-            isFloatingWindowMode: false,
-            onOpenMainWindow: onOpenMainWindow,
-            onOpenSettings: onOpenSettings
-        )
-        .preferredColorScheme(resolvedColorScheme)
-        .environment(\.locale, store.activeLocale)
-        .onAppear {
-            store.start()
-        }
-    }
-
-    private var resolvedColorScheme: ColorScheme? {
-        switch store.appearanceMode {
-        case .dark: return .dark
-        case .light: return .light
-        case .system: return nil
         }
     }
 }
