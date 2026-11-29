@@ -5,6 +5,7 @@
 [![Architecture](https://img.shields.io/badge/Arch-Apple%20Silicon%20(arm64)-3B82F6)](https://support.apple.com/ja-jp/116943)
 [![Swift](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)](https://www.swift.org/)
 [![License](https://img.shields.io/badge/License-MIT-22C55E)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Support%20on-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/lunarkrun)
 
 [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | 日本語
 
@@ -89,6 +90,14 @@ swift test --package-path Packages/DirectProcessEngine
 git tag v0.2.0
 git push origin v0.2.0
 ```
+
+---
+
+## サポート（スポンサー）
+
+PulseTask は無料のオープンソースソフトウェアです。開発・メンテナンスを応援していただける方は、Ko-fi 経由でコーヒーを一杯ご馳走いただけると励みになります：
+
+[![Ko-fi で PulseTask を応援する](https://img.shields.io/badge/Support%20on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lunarkrun)
 
 ---
 

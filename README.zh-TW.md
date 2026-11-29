@@ -5,6 +5,7 @@
 [![Architecture](https://img.shields.io/badge/Arch-Apple%20Silicon%20(arm64)-3B82F6)](https://support.apple.com/zh-tw/116943)
 [![Swift](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)](https://www.swift.org/)
 [![License](https://img.shields.io/badge/License-MIT-22C55E)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Support%20on-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/lunarkrun)
 
 [English](README.md) | 繁體中文 | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
@@ -151,6 +152,14 @@ GitHub Actions（`macos-15` Apple Silicon Runner）會自動跑完所有單元�
 | `⌘⇧T` | 切換「永遠在最上層」 |
 | `⌘P` | 暫停 / 恢復即時數據更新 |
 | `⌘,` | 開啟設定視窗（語言、更新頻率、外觀主題、選單列指標、異常告警） |
+
+---
+
+## 贊助支持
+
+PulseTask 為完全免費的開源專案。如果這款工具對你的日常工作有所幫助，歡迎透過 Ko-fi 請我喝杯咖啡，支持後續功能更新與維護：
+
+[![在 Ko-fi 上贊助 PulseTask](https://img.shields.io/badge/Support%20on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lunarkrun)
 
 ---
 

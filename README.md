@@ -5,6 +5,7 @@
 [![Architecture](https://img.shields.io/badge/Arch-Apple%20Silicon%20(arm64)-3B82F6)](https://support.apple.com/en-us/116943)
 [![Swift](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)](https://www.swift.org/)
 [![License](https://img.shields.io/badge/License-MIT-22C55E)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Support%20on-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/lunarkrun)
 
 English | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
@@ -151,6 +152,14 @@ GitHub Actions (`macos-15`) will automatically run all unit tests, build `PulseT
 | `⌘⇧T` | Toggle Always on Top |
 | `⌘P` | Pause / Resume live telemetry updates |
 | `⌘,` | Open Settings (Language, Update Speed, Appearance, Menu Bar, Alerts) |
+
+---
+
+## Support
+
+PulseTask is free and open-source. If it helps your daily workflow on Apple Silicon, consider buying me a coffee on Ko-fi:
+
+[![Support PulseTask on Ko-fi](https://img.shields.io/badge/Buy%20Me%20a%20Coffee%20on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lunarkrun)
 
 ---
 
