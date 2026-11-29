@@ -21,6 +21,7 @@ public struct MainWindowView: View {
                 CompactModeView(store: store)
             }
         }
+        .transaction { $0.animation = nil }
         .background(WindowLevelSetter(isFloating: store.isAlwaysOnTop, displayMode: store.displayMode))
         .sheet(item: $store.inspectedProcess) { node in
             ProcessInspectorSheet(store: store, node: node)
@@ -259,23 +260,29 @@ private struct WindowLevelSetter: NSViewRepresentable {
 
             switch targetMode {
             case .floatingMonitor:
+                window.styleMask.remove(.resizable)
+                window.standardWindowButton(.zoomButton)?.isEnabled = false
                 let current = window.frame
                 let targetSize = NSSize(width: 336, height: 376)
                 let newOrigin = NSPoint(x: current.maxX - targetSize.width, y: current.maxY - targetSize.height)
-                window.setFrame(NSRect(origin: newOrigin, size: targetSize), display: true, animate: true)
+                window.setFrame(NSRect(origin: newOrigin, size: targetSize), display: true, animate: false)
             case .compactApps:
+                window.styleMask.remove(.resizable)
+                window.standardWindowButton(.zoomButton)?.isEnabled = false
                 let current = window.frame
                 let targetSize = NSSize(width: 420, height: 360)
                 let newOrigin = NSPoint(x: current.maxX - targetSize.width, y: current.maxY - targetSize.height)
-                window.setFrame(NSRect(origin: newOrigin, size: targetSize), display: true, animate: true)
+                window.setFrame(NSRect(origin: newOrigin, size: targetSize), display: true, animate: false)
             case .full:
+                window.styleMask.insert(.resizable)
+                window.standardWindowButton(.zoomButton)?.isEnabled = true
                 if let saved = coordinator.savedFullFrame {
-                    window.setFrame(saved, display: true, animate: true)
+                    window.setFrame(saved, display: true, animate: false)
                 } else if previousMode != nil {
                     let current = window.frame
                     let targetSize = NSSize(width: 1120, height: 700)
                     let newOrigin = NSPoint(x: max(20, current.maxX - targetSize.width), y: max(40, current.maxY - targetSize.height))
-                    window.setFrame(NSRect(origin: newOrigin, size: targetSize), display: true, animate: true)
+                    window.setFrame(NSRect(origin: newOrigin, size: targetSize), display: true, animate: false)
                 }
             }
         }

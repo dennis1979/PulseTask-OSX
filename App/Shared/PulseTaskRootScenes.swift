@@ -56,7 +56,6 @@ public final class PulseTaskAppDelegate: NSObject, NSApplicationDelegate, NSMenu
                 menu.removeItem(item)
             }
         }
-        // Clean up leading, trailing, or consecutive separators left behind.
         var previousWasSeparator = true
         for item in menu.items {
             if item.isSeparatorItem {
@@ -77,10 +76,13 @@ public final class PulseTaskAppDelegate: NSObject, NSApplicationDelegate, NSMenu
 
 public struct PulseTaskRootScenes: Scene {
     @Bindable var store: TelemetryStore
+    @State private var statusBarController: StatusBarController
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     public init(store: TelemetryStore) {
         self.store = store
+        self._statusBarController = State(initialValue: StatusBarController(store: store))
     }
 
     public var body: some Scene {
@@ -88,6 +90,13 @@ public struct PulseTaskRootScenes: Scene {
             MainWindowView(store: store)
                 .preferredColorScheme(resolvedColorScheme)
                 .environment(\.locale, store.activeLocale)
+                .onAppear {
+                    statusBarController.configureActions(
+                        openMainWindow: { openWindow(id: "main") },
+                        openSettings: { openSettings() }
+                    )
+                    statusBarController.closePopoverIfNeeded()
+                }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1120, height: 700)
@@ -100,25 +109,6 @@ public struct PulseTaskRootScenes: Scene {
                 .preferredColorScheme(resolvedColorScheme)
                 .environment(\.locale, store.activeLocale)
         }
-
-        // IMPORTANT: Keep `store.snapshot` reads isolated inside child Views
-        // (`MenuBarLabelView` and `MenuBarPopoverView`) so 1Hz telemetry updates
-        // NEVER invalidate `PulseTaskRootScenes.body` or auto-dismiss open menus/popovers.
-        MenuBarExtra(isInserted: $store.isMenuBarMonitorEnabled) {
-            MenuBarPopoverView(store: store, isFloatingWindowMode: false) {
-                store.restoreFullMode()
-                NSApplication.shared.activate(ignoringOtherApps: true)
-                openWindow(id: "main")
-            }
-            .preferredColorScheme(resolvedColorScheme)
-            .environment(\.locale, store.activeLocale)
-            .onAppear {
-                store.start()
-            }
-        } label: {
-            MenuBarLabelView(store: store)
-        }
-        .menuBarExtraStyle(.window)
     }
 
     private var resolvedColorScheme: ColorScheme? {
@@ -127,37 +117,6 @@ public struct PulseTaskRootScenes: Scene {
         case .light: return .light
         case .system: return nil
         }
-    }
-}
-
-/// Isolated Menu Bar label view so 1Hz `store.snapshot` mutations only redraw the label text,
-/// preventing `Scene.body` invalidation and open menu/popover dismissal.
-private struct MenuBarLabelView: View {
-    let store: TelemetryStore
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "waveform.path.ecg")
-            Text(summary)
-                .monospacedDigit()
-        }
-    }
-
-    private var summary: String {
-        var parts: [String] = []
-        if store.showMenuBarCPU {
-            parts.append(String(format: "CPU %.0f%%", store.snapshot.cpu.totalPercent))
-        }
-        if store.showMenuBarMemory {
-            parts.append(String(format: "MEM %.0f%%", store.snapshot.memory.usedPercent))
-        }
-        if store.showMenuBarGPU {
-            parts.append(String(format: "GPU %.0f%%", store.snapshot.gpu.deviceUtilizationPercent))
-        }
-        if store.showMenuBarNetwork {
-            parts.append("↓\(TelemetryFormatters.bytesPerSecond(store.snapshot.network.totalDownloadBytesPerSec))")
-        }
-        return parts.isEmpty ? "PulseTask" : parts.joined(separator: "  ")
     }
 }
 
@@ -225,12 +184,7 @@ private struct PulseTaskCommands: Commands {
             Toggle(store.t("Compact Apps Mode"), isOn: Binding(
                 get: { store.displayMode == .compactApps },
                 set: { enabled in
-                    if enabled {
-                        store.displayMode = .compactApps
-                        store.isAlwaysOnTop = true
-                    } else {
-                        store.restoreFullMode()
-                    }
+                    store.displayMode = enabled ? .compactApps : .full
                 }
             ))
             .keyboardShortcut("m", modifiers: [.command, .option])

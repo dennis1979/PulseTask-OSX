@@ -7,15 +7,18 @@ public struct MenuBarPopoverView: View {
     @Environment(\.openSettings) private var openSettings
     public let isFloatingWindowMode: Bool
     public let onOpenMainWindow: () -> Void
+    public let onOpenSettings: (() -> Void)?
 
     public init(
         store: TelemetryStore,
         isFloatingWindowMode: Bool = false,
-        onOpenMainWindow: @escaping () -> Void
+        onOpenMainWindow: @escaping () -> Void,
+        onOpenSettings: (() -> Void)? = nil
     ) {
         self.store = store
         self.isFloatingWindowMode = isFloatingWindowMode
         self.onOpenMainWindow = onOpenMainWindow
+        self.onOpenSettings = onOpenSettings
     }
 
     public var body: some View {
@@ -158,7 +161,11 @@ public struct MenuBarPopoverView: View {
 
                 Button {
                     NSApplication.shared.activate(ignoringOtherApps: true)
-                    openSettings()
+                    if let onOpenSettings {
+                        onOpenSettings()
+                    } else {
+                        openSettings()
+                    }
                 } label: {
                     Image(systemName: "gearshape")
                 }

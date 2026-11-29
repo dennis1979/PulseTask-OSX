@@ -147,25 +147,14 @@ public final class TelemetryStore {
 
     public func enterFloatingMonitorMode() {
         displayMode = .floatingMonitor
-        isAlwaysOnTop = true
     }
 
     public func toggleFloatingMonitorMode() {
-        if displayMode == .floatingMonitor {
-            displayMode = .full
-        } else {
-            displayMode = .floatingMonitor
-            isAlwaysOnTop = true
-        }
+        displayMode = (displayMode == .floatingMonitor) ? .full : .floatingMonitor
     }
 
     public func toggleCompactAppsMode() {
-        if displayMode == .compactApps {
-            displayMode = .full
-        } else {
-            displayMode = .compactApps
-            isAlwaysOnTop = true
-        }
+        displayMode = (displayMode == .compactApps) ? .full : .compactApps
     }
 
     public var activeLocale: Locale {

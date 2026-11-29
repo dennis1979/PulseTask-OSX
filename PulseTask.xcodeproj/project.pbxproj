@@ -19,6 +19,7 @@
 		582297D1686B0876D0E371B2 /* PulseTaskRootScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C9B6A947CB9F2B802AB2DF /* PulseTaskRootScenes.swift */; };
 		5B1D3686F39DDF3F6CCA1B9C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2C6C7D7E766390B68CF66079 /* Assets.xcassets */; };
 		5F9566FE147B0BBE4004205F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
+		612A511803A5AC4AFB2D6B07 /* StatusBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A4EE8B1E1435F99E28B1E3 /* StatusBarController.swift */; };
 		6606B16FCD3F8B2B5E6CC9B3 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
 		72841B0B669D1B2B52A707F7 /* PulseTaskWidgets-Direct.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4E4DEB3F44700EE4B07635B1 /* PulseTaskWidgets-Direct.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		85BA56C3A08B72CD7BB99773 /* AppleSiliconTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 8C10900637A5A808D4924DDA /* AppleSiliconTelemetry */; };
@@ -33,6 +34,7 @@
 		E4E45F4ABD7D5EEFDFD9AFD4 /* TaskManagerUI in Frameworks */ = {isa = PBXBuildFile; productRef = 97D4B59B547C086BA6223097 /* TaskManagerUI */; };
 		EE806F40A857D7A7BA07B0AA /* PulseTaskMASApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0671CA0803A28E1C4E23D428 /* PulseTaskMASApp.swift */; };
 		FC80958EF060CA9280F153C8 /* PulseTaskDirectApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58EEE8858D0E82D7D52E367B /* PulseTaskDirectApp.swift */; };
+		FCB5ED03BE6BD051B267DB7B /* StatusBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A4EE8B1E1435F99E28B1E3 /* StatusBarController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -94,6 +96,7 @@
 		944D0593D8EF2CFAFA1797D4 /* DirectProcessEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DirectProcessEngine; path = Packages/DirectProcessEngine; sourceTree = SOURCE_ROOT; };
 		B8C9B6A947CB9F2B802AB2DF /* PulseTaskRootScenes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseTaskRootScenes.swift; sourceTree = "<group>"; };
 		BC851C235394C0F243C49611 /* AppleSiliconTelemetry */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AppleSiliconTelemetry; path = Packages/AppleSiliconTelemetry; sourceTree = SOURCE_ROOT; };
+		E1A4EE8B1E1435F99E28B1E3 /* StatusBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -145,6 +148,7 @@
 				2C6C7D7E766390B68CF66079 /* Assets.xcassets */,
 				828AA1E73CE64BCD7301194E /* Localizable.xcstrings */,
 				B8C9B6A947CB9F2B802AB2DF /* PulseTaskRootScenes.swift */,
+				E1A4EE8B1E1435F99E28B1E3 /* StatusBarController.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -401,6 +405,7 @@
 			files = (
 				FC80958EF060CA9280F153C8 /* PulseTaskDirectApp.swift in Sources */,
 				582297D1686B0876D0E371B2 /* PulseTaskRootScenes.swift in Sources */,
+				FCB5ED03BE6BD051B267DB7B /* StatusBarController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -426,6 +431,7 @@
 			files = (
 				EE806F40A857D7A7BA07B0AA /* PulseTaskMASApp.swift in Sources */,
 				11CFBAA721AEF00B51911E8C /* PulseTaskRootScenes.swift in Sources */,
+				612A511803A5AC4AFB2D6B07 /* StatusBarController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
