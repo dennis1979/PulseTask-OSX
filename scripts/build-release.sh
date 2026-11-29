@@ -49,6 +49,7 @@ else
     CODE_SIGN_STYLE=Manual
     CODE_SIGNING_REQUIRED=YES
     CODE_SIGNING_ALLOWED=YES
+    CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
     ENABLE_HARDENED_RUNTIME=YES
     OTHER_CODE_SIGN_FLAGS="--timestamp"
   )
@@ -66,6 +67,19 @@ fi
 
 echo "==> Verifying code signature on ${APP_NAME}.app..."
 codesign --verify --deep --strict --verbose=2 "${APP_BUNDLE}"
+
+if [[ "${SIGN_IDENTITY}" != "-" ]]; then
+  echo "==> Verifying Release entitlements (must not include get-task-allow)..."
+  for TARGET_BIN in "${APP_BUNDLE}" "${APP_BUNDLE}/Contents/PlugIns/PulseTaskWidgets.appex"; do
+    if [[ -d "${TARGET_BIN}" ]]; then
+      ENTITLEMENTS_OUT="$(codesign -d --entitlements - --xml "${TARGET_BIN}" 2>/dev/null || true)"
+      if echo "${ENTITLEMENTS_OUT}" | grep -q "com.apple.security.get-task-allow"; then
+        echo "ERROR: ${TARGET_BIN} contains com.apple.security.get-task-allow, which Apple notarization rejects." >&2
+        exit 1
+      fi
+    fi
+  done
+fi
 
 rm -f "${OUT_DIR}/${ZIP_NAME}" "${OUT_DIR}/${DMG_NAME}" "${OUT_DIR}/SHA256SUMS.txt"
 
@@ -92,30 +106,53 @@ fi
 # Notarizing the DMG also notarizes the embedded PulseTask.app and PulseTaskWidgets.appex,
 # allowing us to staple both the DMG and the .app bundle before creating the ZIP archive.
 NOTARIZED=false
+NOTARY_AUTH_ARGS=()
 if [[ "${SIGN_IDENTITY}" != "-" ]]; then
   if [[ -n "${NOTARY_KEYCHAIN_PROFILE:-}" ]]; then
-    echo "==> Submitting ${DMG_NAME} for Apple notarization (keychain profile: ${NOTARY_KEYCHAIN_PROFILE})..."
-    xcrun notarytool submit "${OUT_DIR}/${DMG_NAME}" \
-      --keychain-profile "${NOTARY_KEYCHAIN_PROFILE}" \
-      --wait
-    NOTARIZED=true
+    NOTARY_AUTH_ARGS=(--keychain-profile "${NOTARY_KEYCHAIN_PROFILE}")
   elif [[ -n "${APPLE_ID:-}" && -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" && -n "${TEAM_ID}" ]]; then
-    echo "==> Submitting ${DMG_NAME} for Apple notarization (Team ID: ${TEAM_ID})..."
-    xcrun notarytool submit "${OUT_DIR}/${DMG_NAME}" \
-      --apple-id "${APPLE_ID}" \
-      --password "${APPLE_APP_SPECIFIC_PASSWORD}" \
-      --team-id "${TEAM_ID}" \
-      --wait
-    NOTARIZED=true
+    NOTARY_AUTH_ARGS=(--apple-id "${APPLE_ID}" --password "${APPLE_APP_SPECIFIC_PASSWORD}" --team-id "${TEAM_ID}")
   fi
 fi
 
+if [[ ${#NOTARY_AUTH_ARGS[@]} -gt 0 ]]; then
+  echo "==> Submitting ${DMG_NAME} for Apple notarization..."
+  NOTARY_JSON="$(xcrun notarytool submit "${OUT_DIR}/${DMG_NAME}" "${NOTARY_AUTH_ARGS[@]}" --wait --output-format json)"
+  echo "${NOTARY_JSON}"
+
+  NOTARY_STATUS="$(python3 -c 'import json, sys; print(json.load(sys.stdin).get("status", ""))' <<< "${NOTARY_JSON}")"
+  NOTARY_ID="$(python3 -c 'import json, sys; print(json.load(sys.stdin).get("id", ""))' <<< "${NOTARY_JSON}")"
+
+  if [[ "${NOTARY_STATUS}" != "Accepted" ]]; then
+    echo "ERROR: Apple notarization failed with status '${NOTARY_STATUS}' (submission id: ${NOTARY_ID})." >&2
+    if [[ -n "${NOTARY_ID}" ]]; then
+      echo "==> Fetching notarization log for ${NOTARY_ID}..." >&2
+      xcrun notarytool log "${NOTARY_ID}" "${NOTARY_AUTH_ARGS[@]}" >&2 || true
+    fi
+    exit 1
+  fi
+  NOTARIZED=true
+fi
+
+staple_with_retry() {
+  local target="$1"
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    if xcrun stapler staple "${target}"; then
+      xcrun stapler validate "${target}"
+      return 0
+    fi
+    echo "Stapler attempt ${attempt}/5 failed for ${target}; retrying in 10s..." >&2
+    sleep 10
+  done
+  echo "ERROR: Failed to staple notarization ticket to ${target} after 5 attempts." >&2
+  return 1
+}
+
 if [[ "${NOTARIZED}" == "true" ]]; then
   echo "==> Stapling notarization tickets to ${DMG_NAME} and ${APP_NAME}.app..."
-  xcrun stapler staple "${OUT_DIR}/${DMG_NAME}"
-  xcrun stapler validate "${OUT_DIR}/${DMG_NAME}"
-  xcrun stapler staple "${APP_BUNDLE}"
-  xcrun stapler validate "${APP_BUNDLE}"
+  staple_with_retry "${OUT_DIR}/${DMG_NAME}"
+  staple_with_retry "${APP_BUNDLE}"
 fi
 
 echo "==> Packaging ${ZIP_NAME}..."
