@@ -5,7 +5,7 @@
 [![Swift](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)](https://www.swift.org/)
 [![License](https://img.shields.io/badge/License-MIT-22C55E)](LICENSE)
 
-English | [繁體中文](README.zh-TW.md)
+English | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
 **PulseTask** is a native macOS Task Manager and real-time performance monitor inspired by the information density and heatmap clarity of Windows 11 Task Manager, purpose-built from the ground up for **Apple Silicon (`arm64`)** and **macOS 15 (Sequoia)+** using **Swift 6**, **SwiftUI**, and **AppKit**.
 

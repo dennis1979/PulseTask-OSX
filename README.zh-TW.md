@@ -5,7 +5,7 @@
 [![Swift](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)](https://www.swift.org/)
 [![License](https://img.shields.io/badge/License-MIT-22C55E)](LICENSE)
 
-[English](README.md) | 繁體中文
+[English](README.md) | 繁體中文 | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
 **PulseTask** 是一款專為 **Apple Silicon (`arm64`)** 與 **macOS 15 (Sequoia)+** 打造的原生系統效能監控與工作管理員。設計靈感結合了 **Windows 11 工作管理員的高資訊密度與熱力圖視覺**，並使用 **Swift 6、SwiftUI 與 AppKit** 原生開發，達成極低自身資源佔用與完整的 macOS 生態整合。
 
