@@ -1177,6 +1177,34 @@
         }
       }
     },
+    "Compact Floating Mode": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact Floating Mode"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精簡浮動模式"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精简悬浮模式"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパクトフローティングモード"
+          }
+        }
+      }
+    },
     "Compact Mode": {
       "localizations": {
         "en": {
@@ -2885,6 +2913,34 @@
         }
       }
     },
+    "Menu Bar Live Monitor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu Bar Live Monitor"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu Bar 即時監控"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏实时监控"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューバーリアルタイム監視"
+          }
+        }
+      }
+    },
     "Monitor": {
       "localizations": {
         "en": {
@@ -3585,6 +3641,34 @@
         }
       }
     },
+    "Performance Dashboard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Performance Dashboard"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "效能儀表板"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "性能仪表板"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パフォーマンスダッシュボード"
+          }
+        }
+      }
+    },
     "Power & Thermal": {
       "localizations": {
         "en": {
@@ -3693,6 +3777,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "プロセス"
+          }
+        }
+      }
+    },
+    "Processes Heatmap": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processes Heatmap"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "處理程序熱力圖"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进程热力图"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロセスヒートマップ"
           }
         }
       }
@@ -4561,6 +4673,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "CPU 使用率 (%) を表示"
+          }
+        }
+      }
+    },
+    "Show Menu Bar Live Monitor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Menu Bar Live Monitor"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示 Menu Bar 即時監控"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示菜单栏实时监控"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューバーリアルタイム監視を表示"
           }
         }
       }

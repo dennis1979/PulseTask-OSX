@@ -109,6 +109,11 @@ public final class TelemetryStore {
             UserDefaults.standard.set(appLanguage.rawValue, forKey: "PulseTask.AppLanguage")
         }
     }
+    public var isMenuBarMonitorEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(isMenuBarMonitorEnabled, forKey: "PulseTask.MenuBarEnabled")
+        }
+    }
     public var showMenuBarCPU: Bool = true
     public var showMenuBarMemory: Bool = true
     public var showMenuBarGPU: Bool = false
@@ -116,6 +121,19 @@ public final class TelemetryStore {
     public var alertsEnabled: Bool = true
     public var thermalAlertsEnabled: Bool = true
     public var alertEvents: [TelemetryAlertEvent] = []
+
+    public func switchToTab(_ tab: SidebarTab) {
+        guard availableTabs.contains(tab) else { return }
+        isCompactMode = false
+        selectedTab = tab
+    }
+
+    public func toggleCompactFloatingMode() {
+        isCompactMode.toggle()
+        if isCompactMode {
+            isAlwaysOnTop = true
+        }
+    }
 
     public var activeLocale: Locale {
         appLanguage.locale
@@ -209,6 +227,11 @@ public final class TelemetryStore {
             self.appLanguage = parsed
         } else {
             self.appLanguage = .system
+        }
+        if UserDefaults.standard.object(forKey: "PulseTask.MenuBarEnabled") != nil {
+            self.isMenuBarMonitorEnabled = UserDefaults.standard.bool(forKey: "PulseTask.MenuBarEnabled")
+        } else {
+            self.isMenuBarMonitorEnabled = true
         }
         let profile = HardwareProfileCollector.collect()
         self.hardwareProfile = profile

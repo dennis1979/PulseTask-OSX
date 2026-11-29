@@ -137,7 +137,7 @@ public struct MainWindowView: View {
             .keyboardShortcut("t", modifiers: [.command, .shift])
 
             Button {
-                store.isCompactMode.toggle()
+                store.toggleCompactFloatingMode()
             } label: {
                 Image(systemName: "rectangle.compress.vertical")
             }
@@ -207,19 +207,31 @@ private struct WindowLevelSetter: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
-        applyLevel(to: view)
+        applyWindowBehavior(to: view)
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
-        applyLevel(to: nsView)
+        applyWindowBehavior(to: nsView)
     }
 
-    private func applyLevel(to view: NSView) {
+    private func applyWindowBehavior(to view: NSView) {
         let target: NSWindow.Level = isFloating ? .floating : .normal
         DispatchQueue.main.async {
-            guard let window = view.window, window.level != target else { return }
-            window.level = target
+            guard let window = view.window else { return }
+            if window.tabbingMode != .disallowed {
+                window.tabbingMode = .disallowed
+            }
+            if window.collectionBehavior.contains(.fullScreenPrimary) || !window.collectionBehavior.contains(.fullScreenNone) {
+                var behavior = window.collectionBehavior
+                behavior.remove(.fullScreenPrimary)
+                behavior.remove(.fullScreenAuxiliary)
+                behavior.insert(.fullScreenNone)
+                window.collectionBehavior = behavior
+            }
+            if window.level != target {
+                window.level = target
+            }
         }
     }
 }

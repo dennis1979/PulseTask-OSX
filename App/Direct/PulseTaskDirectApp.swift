@@ -7,6 +7,7 @@ import TaskManagerUI
 /// Non-sandboxed; links DirectProcessEngine for full Windows Task Manager process & startup control.
 @main
 struct PulseTaskDirectApp: App {
+    @NSApplicationDelegateAdaptor(PulseTaskAppDelegate.self) private var appDelegate
     @State private var store = TelemetryStore(
         capabilities: .directDistribution,
         processProvider: DirectProcessCollector()

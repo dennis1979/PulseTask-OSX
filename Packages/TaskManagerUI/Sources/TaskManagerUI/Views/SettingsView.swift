@@ -55,12 +55,17 @@ public struct SettingsView: View {
 
     private var menuBarTab: some View {
         Form {
+            Section(store.t("Menu Bar Live Monitor")) {
+                Toggle(store.t("Show Menu Bar Live Monitor"), isOn: $store.isMenuBarMonitorEnabled)
+            }
+
             Section(store.t("Visible Menu Bar Metrics")) {
                 Toggle(store.t("Show CPU Utilization (%)"), isOn: $store.showMenuBarCPU)
                 Toggle(store.t("Show Unified Memory (%)"), isOn: $store.showMenuBarMemory)
                 Toggle(store.t("Show Apple GPU (%)"), isOn: $store.showMenuBarGPU)
                 Toggle(store.t("Show Network Speed"), isOn: $store.showMenuBarNetwork)
             }
+            .disabled(!store.isMenuBarMonitorEnabled)
         }
         .formStyle(.grouped)
     }

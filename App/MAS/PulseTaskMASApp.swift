@@ -6,6 +6,7 @@ import TaskManagerUI
 /// Strictly App Sandboxed; DirectProcessEngine is excluded at the Xcode Target level.
 @main
 struct PulseTaskMASApp: App {
+    @NSApplicationDelegateAdaptor(PulseTaskAppDelegate.self) private var appDelegate
     @State private var store = TelemetryStore(
         capabilities: .macAppStore,
         processProvider: nil

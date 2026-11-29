@@ -1,6 +1,79 @@
+import AppKit
 import AppleSiliconTelemetry
 import SwiftUI
 import TaskManagerUI
+
+/// Disables macOS window tabbing and strips system-injected Tab Bar / Full Screen items
+/// from the macOS View (顯示方式) menu so only PulseTask's view modes are shown.
+@MainActor
+public final class PulseTaskAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    private static let blockedSelectors: Set<Selector> = [
+        Selector(("toggleTabBar:")),
+        Selector(("toggleTabOverview:")),
+        #selector(NSWindow.toggleFullScreen(_:)),
+        #selector(NSWindow.toggleToolbarShown(_:)),
+        #selector(NSWindow.runToolbarCustomizationPalette(_:))
+    ]
+
+    public override init() {
+        super.init()
+        NSWindow.allowsAutomaticWindowTabbing = false
+    }
+
+    public func applicationWillFinishLaunching(_ notification: Notification) {
+        NSWindow.allowsAutomaticWindowTabbing = false
+    }
+
+    public func applicationDidFinishLaunching(_ notification: Notification) {
+        NSWindow.allowsAutomaticWindowTabbing = false
+        DispatchQueue.main.async { [weak self] in
+            self?.attachViewMenuCleaner()
+        }
+    }
+
+    private func attachViewMenuCleaner() {
+        guard let mainMenu = NSApp.mainMenu else { return }
+        for item in mainMenu.items {
+            guard let submenu = item.submenu else { continue }
+            let hasViewSelectors = submenu.items.contains { menuItem in
+                guard let action = menuItem.action else { return false }
+                return Self.blockedSelectors.contains(action)
+            }
+            if hasViewSelectors {
+                pruneBlockedItems(in: submenu)
+                submenu.delegate = self
+            }
+        }
+    }
+
+    public func menuNeedsUpdate(_ menu: NSMenu) {
+        pruneBlockedItems(in: menu)
+    }
+
+    private func pruneBlockedItems(in menu: NSMenu) {
+        for item in menu.items.reversed() {
+            if let action = item.action, Self.blockedSelectors.contains(action) {
+                menu.removeItem(item)
+            }
+        }
+        // Clean up leading, trailing, or consecutive separators left behind.
+        var previousWasSeparator = true
+        for item in menu.items {
+            if item.isSeparatorItem {
+                if previousWasSeparator {
+                    menu.removeItem(item)
+                } else {
+                    previousWasSeparator = true
+                }
+            } else {
+                previousWasSeparator = false
+            }
+        }
+        while let last = menu.items.last, last.isSeparatorItem {
+            menu.removeItem(last)
+        }
+    }
+}
 
 public struct PulseTaskRootScenes: Scene {
     @Bindable var store: TelemetryStore
@@ -31,7 +104,7 @@ public struct PulseTaskRootScenes: Scene {
         // IMPORTANT: Keep `store.snapshot` reads isolated inside child Views
         // (`MenuBarLabelView` and `MenuBarPopoverView`) so 1Hz telemetry updates
         // NEVER invalidate `PulseTaskRootScenes.body` or auto-dismiss open menus/popovers.
-        MenuBarExtra {
+        MenuBarExtra(isInserted: $store.isMenuBarMonitorEnabled) {
             MenuBarPopoverView(store: store) {
                 NSApplication.shared.activate(ignoringOtherApps: true)
                 openWindow(id: "main")
@@ -91,21 +164,73 @@ private struct PulseTaskCommands: Commands {
     @Bindable var store: TelemetryStore
 
     var body: some Commands {
+        // Remove default Sidebar / Toolbar items from View (顯示方式) and replace with PulseTask view modes.
+        CommandGroup(replacing: .sidebar) {}
+
+        CommandGroup(replacing: .toolbar) {
+            Button(store.t("Performance Dashboard")) {
+                store.switchToTab(.performance)
+            }
+            .keyboardShortcut("1", modifiers: .command)
+
+            if store.capabilities.supportsFullProcessList {
+                Button(store.t("Processes Heatmap")) {
+                    store.switchToTab(.processes)
+                }
+                .keyboardShortcut("2", modifiers: .command)
+            }
+
+            Button(store.t("Running Apps")) {
+                store.switchToTab(.apps)
+            }
+            .keyboardShortcut(store.capabilities.supportsFullProcessList ? "3" : "2", modifiers: .command)
+
+            if store.capabilities.supportsFullProcessList {
+                Button(store.t("Startup")) {
+                    store.switchToTab(.startup)
+                }
+                .keyboardShortcut("4", modifiers: .command)
+
+                Button(store.t("Users")) {
+                    store.switchToTab(.users)
+                }
+                .keyboardShortcut("5", modifiers: .command)
+
+                Button(store.t("Details")) {
+                    store.switchToTab(.details)
+                }
+                .keyboardShortcut("6", modifiers: .command)
+
+                Button(store.t("Services")) {
+                    store.switchToTab(.services)
+                }
+                .keyboardShortcut("7", modifiers: .command)
+            }
+
+            Divider()
+
+            Toggle(store.t("Compact Floating Mode"), isOn: Binding(
+                get: { store.isCompactMode },
+                set: { enabled in
+                    store.isCompactMode = enabled
+                    if enabled {
+                        store.isAlwaysOnTop = true
+                    }
+                }
+            ))
+            .keyboardShortcut("m", modifiers: .command)
+
+            Toggle(store.t("Always on Top"), isOn: $store.isAlwaysOnTop)
+                .keyboardShortcut("t", modifiers: [.command, .shift])
+
+            Toggle(store.t("Menu Bar Live Monitor"), isOn: $store.isMenuBarMonitorEnabled)
+        }
+
         CommandMenu(store.t("Monitor")) {
             Button(store.t(store.isPaused ? "Resume Monitoring" : "Pause Monitoring")) {
                 store.isPaused.toggle()
             }
             .keyboardShortcut("p", modifiers: .command)
-
-            Button(store.t(store.isAlwaysOnTop ? "Disable Always on Top" : "Always on Top")) {
-                store.isAlwaysOnTop.toggle()
-            }
-            .keyboardShortcut("t", modifiers: [.command, .shift])
-
-            Button(store.t(store.isCompactMode ? "Exit Compact Mode" : "Compact Mode")) {
-                store.isCompactMode.toggle()
-            }
-            .keyboardShortcut("m", modifiers: .command)
 
             Divider()
 
