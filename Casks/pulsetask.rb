@@ -1,8 +1,8 @@
 cask "pulsetask" do
   arch arm: "arm64"
 
-  version "0.2.0"
-  sha256 "0767b698366fe3de4c0effdb34d00cfa2408aca93d7416c2824fc0fc71c46ae3"
+  version "0.3.1"
+  sha256 "0d7de4d56ecaf5b5d57d0f7f2b677645d9a5307ce28bad86611d3937299fde38"
 
   url "https://github.com/dennis1979/PulseTask-OSX/releases/download/v#{version}/PulseTask-#{version}-#{arch}.dmg"
   name "PulseTask"
