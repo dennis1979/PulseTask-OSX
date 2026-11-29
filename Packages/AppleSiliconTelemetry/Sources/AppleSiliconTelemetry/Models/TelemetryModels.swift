@@ -35,7 +35,7 @@ public struct AppCapabilities: Sendable, Equatable {
     )
 
     public static let directDistribution = AppCapabilities(
-        editionName: "Direct Edition",
+        editionName: "GitHub Release",
         isAppStoreBuild: false,
         supportsFullProcessList: true,
         supportsProcessTermination: true,

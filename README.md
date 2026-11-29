@@ -1,5 +1,6 @@
 # PulseTask — macOS Apple Silicon Task Manager
 
+[![Release](https://img.shields.io/github/v/release/dennis1979/PulseTask-OSX?include_prereleases&color=2563EB)](https://github.com/dennis1979/PulseTask-OSX/releases)
 [![Platform](https://img.shields.io/badge/Platform-macOS%2015.0%2B-000000?logo=apple)](https://www.apple.com/macos/)
 [![Architecture](https://img.shields.io/badge/Arch-Apple%20Silicon%20(arm64)-3B82F6)](https://support.apple.com/en-us/116943)
 [![Swift](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)](https://www.swift.org/)
@@ -7,7 +8,20 @@
 
 English | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-**PulseTask** is a native macOS Task Manager and real-time performance monitor inspired by the information density and heatmap clarity of Windows 11 Task Manager, purpose-built from the ground up for **Apple Silicon (`arm64`)** and **macOS 15 (Sequoia)+** using **Swift 6**, **SwiftUI**, and **AppKit**.
+**PulseTask** is a native macOS Task Manager and real-time performance monitor inspired by the information density and heatmap clarity of Windows 11 Task Manager, purpose-built for **Apple Silicon (`arm64`)** and **macOS 15 (Sequoia)+** using **Swift 6**, **SwiftUI**, and **AppKit**.
+
+PulseTask is distributed exclusively via **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** so every user gets the full, unrestricted process monitoring, heatmap, and system control experience out of the box.
+
+---
+
+## Download & Install
+
+1. Download the latest **`PulseTask-<version>-arm64.dmg`** (or `.zip`) from **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)**.
+2. Open the `.dmg` and drag **`PulseTask.app`** into **`Applications`**.
+3. On first launch (if not Apple-notarized), right-click `PulseTask.app` → **Open**, or run:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/PulseTask.app
+   ```
 
 ---
 
@@ -19,88 +33,83 @@ English | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [�
   - **Apple GPU**: Real-time `Device`, `Renderer`, and `Tiler` utilization plus GPU system memory via `IOAccelerator` and `Metal`.
   - **Disk (NVMe SSD) & Network**: Live Read/Write throughput, IOPS, mounted volume capacity bars, and per-interface network speeds (`getifaddrs`).
   - **Power & Thermal**: Battery percentage, charging status, and macOS `ThermalState` monitoring with in-app anomaly alerts.
-- **Running Apps Architecture Detection**
-  - Lists active applications with **Apple Silicon (`arm64`)** vs. **Rosetta 2 (`x86_64`)** badges, Rosetta filter, quick window switching, and Reveal in Finder.
-- **Windows-Style Processes Heatmap & System Control *(Direct Edition)***
+  - **Windows-Style Double-Click Floating Monitor**: Double-click any chart on the Performance tab to instantaneously switch into **Floating Monitor Mode** (and double-click again to restore).
+- **Windows-Style Processes Heatmap & System Control**
   - Groups processes into **Apps**, **Background Processes**, and **macOS System**, automatically folding multi-process helpers (e.g. Chrome, Xcode, Electron) under their parent app.
   - Translucent amber / orange / crimson heatmap shading for CPU%, Memory footprint (`ri_phys_footprint`), and Disk I/O.
   - Right-click controls: **End Task (`SIGTERM`)**, **Force Quit (`SIGKILL`)**, **Suspend / Resume**, **Copy Path / PID**, and **Reveal in Finder**.
   - **Process Inspector**: On-demand inspection of command arguments (`KERN_PROCARGS2`), Open Files (`PROC_PIDFDVNODEPATHINFO`), and TCP/UDP Network Sockets (`PROC_PIDFDSOCKETINFO`).
-  - **Details, Users, Startup Apps & `launchd` Services** tabs.
-- **macOS Companion Experience**
-  - Customizable **Menu Bar** live monitor with a frosted-glass popover dashboard.
+  - **Running Apps (`Apple` vs. `Rosetta 2`), Details, Users, Startup Apps & `launchd` Services** tabs.
+- **Native macOS Experience & 4-Language Support**
+  - Live **Menu Bar** telemetry monitor (clicking focuses or opens PulseTask directly).
   - **WidgetKit Desktop Widgets** (Small & Medium Apple Silicon telemetry cards).
-  - **Compact Mode** (`⌘M`), **Always on Top** (`⌘⇧T`), **Pause Refresh** (`⌘P`), **Settings** (`⌘,`), and full localization in **English (default)**, **Traditional Chinese (`zh-Hant`)**, **Simplified Chinese (`zh-Hans`)**, and **Japanese (`ja`)** with automatic system language detection.
+  - **Floating Monitor Mode** (`⌘M`), **Compact Apps Mode** (`⌘⌥M`), **Always on Top** (`⌘⇧T`, off by default), **Pause Refresh** (`⌘P`), **Settings** (`⌘,`).
+  - Automatic system language detection with **English (default)**, **Traditional Chinese (`zh-Hant`)**, **Simplified Chinese (`zh-Hans`)**, and **Japanese (`ja`)**.
 
 ---
 
-## Dual-Edition Architecture (Mac App Store & Direct)
-
-Because Mac App Store apps must enable **App Sandbox**—which restricts cross-process inspection (`libproc`) and terminating third-party processes (`kill`)—PulseTask uses **Xcode Target-level dependency isolation** from a single shared codebase:
-
-| Xcode Target | App Sandbox | Distribution | Linked Packages |
-| :--- | :---: | :--- | :--- |
-| **`PulseTask-MAS`** | `true` | Mac App Store | `AppleSiliconTelemetry` + `TaskManagerUI` + `PulseTaskWidgets-MAS` *(zero `libproc`/`kill`/`launchctl` symbols)* |
-| **`PulseTask-Direct`** | `false` | Direct / DMG / Homebrew | `AppleSiliconTelemetry` + `DirectProcessEngine` + `TaskManagerUI` + `PulseTaskWidgets-Direct` |
-
-### Project Structure
+## Project Structure
 
 ```text
 PulseTask-OSX/
+├── .github/workflows/
+│   ├── ci.yml                          # Automated Swift tests & Release build on macos-15
+│   └── release.yml                     # Tag-triggered GitHub Release (.dmg, .zip, SHA256SUMS)
+├── scripts/
+│   └── build-release.sh                # Local & CI Release packager (DMG + ZIP + SHA-256)
 ├── project.yml                         # XcodeGen specification (arm64, macOS 15+, Swift 6)
-├── PulseTask.xcodeproj/                # Generated Xcode project with MAS, Direct & Widget targets
+├── PulseTask.xcodeproj/                # Generated Xcode project (PulseTask + PulseTaskWidgets)
 ├── App/
-│   ├── Shared/                         # Root scenes, MenuBarExtra, Settings, Assets/AppIcon, Localizable.xcstrings
-│   ├── MAS/                            # App Store entry point, Sandbox entitlements, PrivacyInfo.xcprivacy
-│   ├── Direct/                         # Direct Edition entry point & non-sandbox entitlements
+│   ├── Shared/                         # Root scenes, StatusBarController, Assets/AppIcon, Localizable.xcstrings
+│   ├── Direct/                         # App entry point & entitlements
 │   └── Widgets/                        # WidgetKit desktop widget extension (Small & Medium)
 ├── Packages/
-│   ├── AppleSiliconTelemetry/          # Sandbox-safe Darwin/Mach/IOKit/Metal telemetry engine + tests
-│   ├── DirectProcessEngine/            # Non-sandbox libproc, Process Inspector, Startup & launchd engine + tests
-│   └── TaskManagerUI/                  # Shared SwiftUI views, Canvas charts, Heatmap UI & TelemetryStore
+│   ├── AppleSiliconTelemetry/          # Hardware telemetry engine (Mach / IOKit / Metal) + unit tests
+│   ├── DirectProcessEngine/            # libproc, Process Inspector, Startup & launchd engine + unit tests
+│   └── TaskManagerUI/                  # Shared SwiftUI views, Canvas charts, Heatmap UI, L10n
 └── Docs/
     └── architecture.md                 # Architecture notes
 ```
 
 ---
 
-## Requirements
+## Building from Source & Creating Releases
+
+### Requirements
 
 - **Hardware**: Apple Silicon Mac (`M1` / `M2` / `M3` / `M4` or newer)
 - **OS**: macOS 15.0 (Sequoia) or later
 - **Toolchain**: Xcode 16+ (Swift 6.0+)
-- **Optional**: [`xcodegen`](https://github.com/yonaskolb/XcodeGen) (only needed if you edit `project.yml`)
 
----
-
-## Getting Started
-
-### Clone & Open in Xcode
+### Build & Test Locally
 
 ```bash
 git clone git@github.com:dennis1979/PulseTask-OSX.git
 cd PulseTask-OSX
-open PulseTask.xcodeproj
-```
-
-Select either **`PulseTask-MAS`** or **`PulseTask-Direct`** from the scheme selector in Xcode and press **`⌘R`** to build and run.
-
-### Command-Line Build & Tests
-
-```bash
-# Regenerate PulseTask.xcodeproj after modifying project.yml
-xcodegen generate
 
 # Run Swift Testing unit test suites
 swift test --package-path Packages/AppleSiliconTelemetry
 swift test --package-path Packages/DirectProcessEngine
 
-# Build Mac App Store (Sandboxed) target
-xcodebuild -project PulseTask.xcodeproj -scheme PulseTask-MAS -configuration Debug build
+# Open in Xcode (Scheme: PulseTask)
+open PulseTask.xcodeproj
 
-# Build Direct Edition (Full Task Manager) target
-xcodebuild -project PulseTask.xcodeproj -scheme PulseTask-Direct -configuration Debug build
+# Or package a local Release .dmg + .zip into dist/
+./scripts/build-release.sh 0.2.0 1
 ```
+
+### Automated GitHub Releases
+
+Push a version tag matching `v*` (or trigger **Actions → Release → Run workflow** manually in GitHub):
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+GitHub Actions (`macos-15`) will automatically run all unit tests, build `PulseTask.app` (`arm64`, Release), package `PulseTask-0.2.0-arm64.dmg`, `PulseTask-0.2.0-arm64.zip`, and `SHA256SUMS.txt`, and publish the GitHub Release.
+
+*(Optional: configure `MACOS_CERTIFICATE_P12_BASE64`, `MACOS_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID` in GitHub Repository Secrets to enable automatic Developer ID signing & Apple Notarization.)*
 
 ---
 
@@ -108,10 +117,12 @@ xcodebuild -project PulseTask.xcodeproj -scheme PulseTask-Direct -configuration 
 
 | Shortcut | Action |
 | :--- | :--- |
+| `⌘1` – `⌘7` | Switch views (Performance, Processes Heatmap, Apps, Startup, Users, Details, Services) |
+| `⌘M` | Toggle Floating Monitor Mode (or double-click any Performance chart) |
+| `⌘⌥M` | Toggle Compact Apps Mode |
+| `⌘⇧T` | Toggle Always on Top |
 | `⌘P` | Pause / Resume live telemetry updates |
-| `⌘⇧T` | Toggle Always on Top (floating window) |
-| `⌘M` | Toggle Compact Mode / Full Mode |
-| `⌘,` | Open Settings (Update Speed, Appearance, Menu Bar, Alerts) |
+| `⌘,` | Open Settings (Language, Update Speed, Appearance, Menu Bar, Alerts) |
 
 ---
 

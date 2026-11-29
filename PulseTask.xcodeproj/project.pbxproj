@@ -7,72 +7,40 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		06BA4049E6547E688818605A /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5FE913AC8C894DD11CF0D9F1 /* SwiftUI.framework */; };
-		0DD4D442FB0B7E8F8F6047ED /* PulseTaskWidgets-MAS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 897FAD97FCEB72D98D57B746 /* PulseTaskWidgets-MAS.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		11CFBAA721AEF00B51911E8C /* PulseTaskRootScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C9B6A947CB9F2B802AB2DF /* PulseTaskRootScenes.swift */; };
-		1B575174FFD2FE3D9345F62E /* PulseTaskWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B25F1088398035D1BC9532B /* PulseTaskWidgets.swift */; };
-		24E93B0F8BA22BDD105EDC17 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5FE913AC8C894DD11CF0D9F1 /* SwiftUI.framework */; };
-		2A4DFC85CB10EB7D2D81CC85 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
-		3B270820F7168E2373E8E2A7 /* AppleSiliconTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 0431DFE51728641E7E0B435F /* AppleSiliconTelemetry */; };
-		47CB3716E3BF93CD6B52FAA8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2C6C7D7E766390B68CF66079 /* Assets.xcassets */; };
-		4FD57F226CB1479F8817A31D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
-		582297D1686B0876D0E371B2 /* PulseTaskRootScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C9B6A947CB9F2B802AB2DF /* PulseTaskRootScenes.swift */; };
-		5B1D3686F39DDF3F6CCA1B9C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2C6C7D7E766390B68CF66079 /* Assets.xcassets */; };
-		5F9566FE147B0BBE4004205F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
-		612A511803A5AC4AFB2D6B07 /* StatusBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A4EE8B1E1435F99E28B1E3 /* StatusBarController.swift */; };
-		6606B16FCD3F8B2B5E6CC9B3 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
-		72841B0B669D1B2B52A707F7 /* PulseTaskWidgets-Direct.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4E4DEB3F44700EE4B07635B1 /* PulseTaskWidgets-Direct.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		85BA56C3A08B72CD7BB99773 /* AppleSiliconTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 8C10900637A5A808D4924DDA /* AppleSiliconTelemetry */; };
-		8D0F7794C8667136D870DFF4 /* AppleSiliconTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 0BE0EED0CABEE0410A19C43C /* AppleSiliconTelemetry */; };
-		96E0549FA919B514D4317401 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6042835AA1F121CF8EE891D7 /* WidgetKit.framework */; };
-		B745B3D408901C99BF0D3047 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3E69824B9C455980DEFA957D /* PrivacyInfo.xcprivacy */; };
-		B7747AA92E2DFA49EB60C9D8 /* PulseTaskWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B25F1088398035D1BC9532B /* PulseTaskWidgets.swift */; };
-		B9437CB2341A0CCE10F19C53 /* AppleSiliconTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = F1ECADE7610C8406A4AA20CF /* AppleSiliconTelemetry */; };
-		BDB568930FA5E8919A0C8931 /* TaskManagerUI in Frameworks */ = {isa = PBXBuildFile; productRef = 3A659CE3503F7F6392F7D50F /* TaskManagerUI */; };
-		BDD7B43BA3809965378D922D /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6042835AA1F121CF8EE891D7 /* WidgetKit.framework */; };
-		C7BF124CA75564157ACCE0AA /* DirectProcessEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 7A9A3759B04536EBD815A7A5 /* DirectProcessEngine */; };
-		E4E45F4ABD7D5EEFDFD9AFD4 /* TaskManagerUI in Frameworks */ = {isa = PBXBuildFile; productRef = 97D4B59B547C086BA6223097 /* TaskManagerUI */; };
-		EE806F40A857D7A7BA07B0AA /* PulseTaskMASApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0671CA0803A28E1C4E23D428 /* PulseTaskMASApp.swift */; };
-		FC80958EF060CA9280F153C8 /* PulseTaskDirectApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58EEE8858D0E82D7D52E367B /* PulseTaskDirectApp.swift */; };
-		FCB5ED03BE6BD051B267DB7B /* StatusBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A4EE8B1E1435F99E28B1E3 /* StatusBarController.swift */; };
+		070A68CCDCECB3E69E4680F7 /* TaskManagerUI in Frameworks */ = {isa = PBXBuildFile; productRef = CF10E9924587BB2D8E17D1D5 /* TaskManagerUI */; };
+		0BFE697A01F1AEE5C27D21CC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2C6C7D7E766390B68CF66079 /* Assets.xcassets */; };
+		0D26023AE2103C5FFC1102ED /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
+		18DF359344883FC0D6AEA173 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6042835AA1F121CF8EE891D7 /* WidgetKit.framework */; };
+		2448DC34B6DB9449A4DFFF91 /* AppleSiliconTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 77FBB26D34D1B39FD6322F69 /* AppleSiliconTelemetry */; };
+		3E54CD60D3DC0D6C4DA788E3 /* PulseTaskWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C2E58212AEFA59B1EA48DCF9 /* PulseTaskWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		52268F1500824D002C68F54A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 828AA1E73CE64BCD7301194E /* Localizable.xcstrings */; };
+		559D4B0A909E2A30FF0F7D0E /* PulseTaskDirectApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58EEE8858D0E82D7D52E367B /* PulseTaskDirectApp.swift */; };
+		73583B8638E5A47DC5D8A3A5 /* StatusBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A4EE8B1E1435F99E28B1E3 /* StatusBarController.swift */; };
+		9FA618D6A1FB8B878BF11897 /* PulseTaskWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B25F1088398035D1BC9532B /* PulseTaskWidgets.swift */; };
+		B5169265393ECAF4864F86AF /* AppleSiliconTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 2CC116432C1570AE23A80E32 /* AppleSiliconTelemetry */; };
+		BA22110F119C0CD2898D838F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5FE913AC8C894DD11CF0D9F1 /* SwiftUI.framework */; };
+		C4861672FE4C29365FD5E777 /* DirectProcessEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 9501BFEC904B45210AAEDE41 /* DirectProcessEngine */; };
+		EFC846BA74AD333D5AD3DE99 /* PulseTaskRootScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C9B6A947CB9F2B802AB2DF /* PulseTaskRootScenes.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		05B8C7F455480089452881A8 /* PBXContainerItemProxy */ = {
+		4C540847E6322AC5C1641BB6 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 13CB514D915E5120F093078F /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = C7688711479B1A37E95A0102;
-			remoteInfo = "PulseTaskWidgets-Direct";
-		};
-		6F9561ED2404EA0174F64D1F /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 13CB514D915E5120F093078F /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 967F27197F357E1D1939404E;
-			remoteInfo = "PulseTaskWidgets-MAS";
+			remoteGlobalIDString = ECCC2779060F1E9332329297;
+			remoteInfo = PulseTaskWidgets;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		0CDFBE4CD4C63B956062E5DF /* Embed Foundation Extensions */ = {
+		269F6493B3470A19B78BDBBE /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				0DD4D442FB0B7E8F8F6047ED /* PulseTaskWidgets-MAS.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		C53A2F5F48C971F3C98BA7D2 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				72841B0B669D1B2B52A707F7 /* PulseTaskWidgets-Direct.appex in Embed Foundation Extensions */,
+				3E54CD60D3DC0D6C4DA788E3 /* PulseTaskWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -80,62 +48,39 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		0671CA0803A28E1C4E23D428 /* PulseTaskMASApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseTaskMASApp.swift; sourceTree = "<group>"; };
 		2B25F1088398035D1BC9532B /* PulseTaskWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseTaskWidgets.swift; sourceTree = "<group>"; };
 		2C6C7D7E766390B68CF66079 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		3E69824B9C455980DEFA957D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		41443B7AD63F79CE9DFA72A6 /* TaskManagerUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TaskManagerUI; path = Packages/TaskManagerUI; sourceTree = SOURCE_ROOT; };
-		4E4DEB3F44700EE4B07635B1 /* PulseTaskWidgets-Direct.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "PulseTaskWidgets-Direct.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		58EEE8858D0E82D7D52E367B /* PulseTaskDirectApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseTaskDirectApp.swift; sourceTree = "<group>"; };
 		5FE913AC8C894DD11CF0D9F1 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		6042835AA1F121CF8EE891D7 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
-		7EAF82ACD0988C05AA3D1AC6 /* PulseTask-MAS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "PulseTask-MAS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		8221BB0304346856C2F42974 /* PulseTask-Direct.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "PulseTask-Direct.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		828AA1E73CE64BCD7301194E /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		897FAD97FCEB72D98D57B746 /* PulseTaskWidgets-MAS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "PulseTaskWidgets-MAS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		944D0593D8EF2CFAFA1797D4 /* DirectProcessEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DirectProcessEngine; path = Packages/DirectProcessEngine; sourceTree = SOURCE_ROOT; };
+		9552FBA1B2ED44D81D843D81 /* PulseTask.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PulseTask.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B8C9B6A947CB9F2B802AB2DF /* PulseTaskRootScenes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseTaskRootScenes.swift; sourceTree = "<group>"; };
 		BC851C235394C0F243C49611 /* AppleSiliconTelemetry */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AppleSiliconTelemetry; path = Packages/AppleSiliconTelemetry; sourceTree = SOURCE_ROOT; };
+		C2E58212AEFA59B1EA48DCF9 /* PulseTaskWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PulseTaskWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1A4EE8B1E1435F99E28B1E3 /* StatusBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		2733111E077B3895B5D3CBC7 /* Frameworks */ = {
+		5D1005E5713E16EFDFB026DE /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3B270820F7168E2373E8E2A7 /* AppleSiliconTelemetry in Frameworks */,
-				BDB568930FA5E8919A0C8931 /* TaskManagerUI in Frameworks */,
+				2448DC34B6DB9449A4DFFF91 /* AppleSiliconTelemetry in Frameworks */,
+				C4861672FE4C29365FD5E777 /* DirectProcessEngine in Frameworks */,
+				070A68CCDCECB3E69E4680F7 /* TaskManagerUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		451FF9FF3BCC749C196B5E31 /* Frameworks */ = {
+		D14597917B4BB547C86C8794 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B9437CB2341A0CCE10F19C53 /* AppleSiliconTelemetry in Frameworks */,
-				96E0549FA919B514D4317401 /* WidgetKit.framework in Frameworks */,
-				06BA4049E6547E688818605A /* SwiftUI.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		6DC69A14E100CCBCD432AA45 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				8D0F7794C8667136D870DFF4 /* AppleSiliconTelemetry in Frameworks */,
-				BDD7B43BA3809965378D922D /* WidgetKit.framework in Frameworks */,
-				24E93B0F8BA22BDD105EDC17 /* SwiftUI.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		FB1BA0208BE0E25F11DC1AEF /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				85BA56C3A08B72CD7BB99773 /* AppleSiliconTelemetry in Frameworks */,
-				C7BF124CA75564157ACCE0AA /* DirectProcessEngine in Frameworks */,
-				E4E45F4ABD7D5EEFDFD9AFD4 /* TaskManagerUI in Frameworks */,
+				B5169265393ECAF4864F86AF /* AppleSiliconTelemetry in Frameworks */,
+				18DF359344883FC0D6AEA173 /* WidgetKit.framework in Frameworks */,
+				BA22110F119C0CD2898D838F /* SwiftUI.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -164,21 +109,10 @@
 		897EB74E007612C3DDF5B927 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				8221BB0304346856C2F42974 /* PulseTask-Direct.app */,
-				7EAF82ACD0988C05AA3D1AC6 /* PulseTask-MAS.app */,
-				4E4DEB3F44700EE4B07635B1 /* PulseTaskWidgets-Direct.appex */,
-				897FAD97FCEB72D98D57B746 /* PulseTaskWidgets-MAS.appex */,
+				9552FBA1B2ED44D81D843D81 /* PulseTask.app */,
+				C2E58212AEFA59B1EA48DCF9 /* PulseTaskWidgets.appex */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		A27E823F3F700F464919B02D /* MAS */ = {
-			isa = PBXGroup;
-			children = (
-				3E69824B9C455980DEFA957D /* PrivacyInfo.xcprivacy */,
-				0671CA0803A28E1C4E23D428 /* PulseTaskMASApp.swift */,
-			);
-			path = MAS;
 			sourceTree = "<group>";
 		};
 		B0928C539349AC3D1AB69C7C = {
@@ -195,7 +129,6 @@
 			isa = PBXGroup;
 			children = (
 				DD8357C9353DDD8B9E658037 /* Direct */,
-				A27E823F3F700F464919B02D /* MAS */,
 				0538B6B8855F14FA77224599 /* Shared */,
 				1D34F20EB13D777FED6E1A1F /* Widgets */,
 			);
@@ -232,91 +165,48 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		699B1DD3367D68661D258675 /* PulseTask-MAS */ = {
+		5C8178912FFA235713F8F6A6 /* PulseTask */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = C79AEF300FC54A493549A5D9 /* Build configuration list for PBXNativeTarget "PulseTask-MAS" */;
+			buildConfigurationList = 27994AE68EF1B581F4767F1D /* Build configuration list for PBXNativeTarget "PulseTask" */;
 			buildPhases = (
-				7A66FB49845DADF67990733A /* Sources */,
-				2DCB5353F3C1ED1F52C92A4C /* Resources */,
-				2733111E077B3895B5D3CBC7 /* Frameworks */,
-				0CDFBE4CD4C63B956062E5DF /* Embed Foundation Extensions */,
+				5A2595C48298383C5C8817E5 /* Sources */,
+				78C5557C6B6D823E5A24222B /* Resources */,
+				5D1005E5713E16EFDFB026DE /* Frameworks */,
+				269F6493B3470A19B78BDBBE /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				2AA0898C19E9726E73FBB16B /* PBXTargetDependency */,
+				011AF605BD034BF2B073462D /* PBXTargetDependency */,
 			);
-			name = "PulseTask-MAS";
+			name = PulseTask;
 			packageProductDependencies = (
-				0431DFE51728641E7E0B435F /* AppleSiliconTelemetry */,
-				3A659CE3503F7F6392F7D50F /* TaskManagerUI */,
+				77FBB26D34D1B39FD6322F69 /* AppleSiliconTelemetry */,
+				9501BFEC904B45210AAEDE41 /* DirectProcessEngine */,
+				CF10E9924587BB2D8E17D1D5 /* TaskManagerUI */,
 			);
-			productName = "PulseTask-MAS";
-			productReference = 7EAF82ACD0988C05AA3D1AC6 /* PulseTask-MAS.app */;
+			productName = PulseTask;
+			productReference = 9552FBA1B2ED44D81D843D81 /* PulseTask.app */;
 			productType = "com.apple.product-type.application";
 		};
-		90CE2BEB709CF819E308E13F /* PulseTask-Direct */ = {
+		ECCC2779060F1E9332329297 /* PulseTaskWidgets */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = C772E3F50BDA8522001CC3D9 /* Build configuration list for PBXNativeTarget "PulseTask-Direct" */;
+			buildConfigurationList = 083F1D582F8B809713CC91D2 /* Build configuration list for PBXNativeTarget "PulseTaskWidgets" */;
 			buildPhases = (
-				09D8F61A2AA804C5771FCF1F /* Sources */,
-				D58E2216684C6EF1DA26A009 /* Resources */,
-				FB1BA0208BE0E25F11DC1AEF /* Frameworks */,
-				C53A2F5F48C971F3C98BA7D2 /* Embed Foundation Extensions */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				5AE21EB7881618E8614475EC /* PBXTargetDependency */,
-			);
-			name = "PulseTask-Direct";
-			packageProductDependencies = (
-				8C10900637A5A808D4924DDA /* AppleSiliconTelemetry */,
-				7A9A3759B04536EBD815A7A5 /* DirectProcessEngine */,
-				97D4B59B547C086BA6223097 /* TaskManagerUI */,
-			);
-			productName = "PulseTask-Direct";
-			productReference = 8221BB0304346856C2F42974 /* PulseTask-Direct.app */;
-			productType = "com.apple.product-type.application";
-		};
-		967F27197F357E1D1939404E /* PulseTaskWidgets-MAS */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 1D819031C38FF69EBD1A79EB /* Build configuration list for PBXNativeTarget "PulseTaskWidgets-MAS" */;
-			buildPhases = (
-				6ABFB90BCDB26BB920006004 /* Sources */,
-				8F6063E504142A9FACB3756B /* Resources */,
-				451FF9FF3BCC749C196B5E31 /* Frameworks */,
+				02178BB63F626394D486CAA1 /* Sources */,
+				9EADAF4D0FE9C12E65278800 /* Resources */,
+				D14597917B4BB547C86C8794 /* Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = "PulseTaskWidgets-MAS";
+			name = PulseTaskWidgets;
 			packageProductDependencies = (
-				F1ECADE7610C8406A4AA20CF /* AppleSiliconTelemetry */,
+				2CC116432C1570AE23A80E32 /* AppleSiliconTelemetry */,
 			);
-			productName = "PulseTaskWidgets-MAS";
-			productReference = 897FAD97FCEB72D98D57B746 /* PulseTaskWidgets-MAS.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
-		C7688711479B1A37E95A0102 /* PulseTaskWidgets-Direct */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = A43751CC9FC0BD93836DC728 /* Build configuration list for PBXNativeTarget "PulseTaskWidgets-Direct" */;
-			buildPhases = (
-				54332610BD9E4522FA56150B /* Sources */,
-				953152D106BE740BB8BD177C /* Resources */,
-				6DC69A14E100CCBCD432AA45 /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = "PulseTaskWidgets-Direct";
-			packageProductDependencies = (
-				0BE0EED0CABEE0410A19C43C /* AppleSiliconTelemetry */,
-			);
-			productName = "PulseTaskWidgets-Direct";
-			productReference = 4E4DEB3F44700EE4B07635B1 /* PulseTaskWidgets-Direct.appex */;
+			productName = PulseTaskWidgets;
+			productReference = C2E58212AEFA59B1EA48DCF9 /* PulseTaskWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -352,110 +242,67 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				967F27197F357E1D1939404E /* PulseTaskWidgets-MAS */,
-				C7688711479B1A37E95A0102 /* PulseTaskWidgets-Direct */,
-				699B1DD3367D68661D258675 /* PulseTask-MAS */,
-				90CE2BEB709CF819E308E13F /* PulseTask-Direct */,
+				ECCC2779060F1E9332329297 /* PulseTaskWidgets */,
+				5C8178912FFA235713F8F6A6 /* PulseTask */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		2DCB5353F3C1ED1F52C92A4C /* Resources */ = {
+		78C5557C6B6D823E5A24222B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				47CB3716E3BF93CD6B52FAA8 /* Assets.xcassets in Resources */,
-				6606B16FCD3F8B2B5E6CC9B3 /* Localizable.xcstrings in Resources */,
-				B745B3D408901C99BF0D3047 /* PrivacyInfo.xcprivacy in Resources */,
+				0BFE697A01F1AEE5C27D21CC /* Assets.xcassets in Resources */,
+				0D26023AE2103C5FFC1102ED /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		8F6063E504142A9FACB3756B /* Resources */ = {
+		9EADAF4D0FE9C12E65278800 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2A4DFC85CB10EB7D2D81CC85 /* Localizable.xcstrings in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		953152D106BE740BB8BD177C /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				5F9566FE147B0BBE4004205F /* Localizable.xcstrings in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		D58E2216684C6EF1DA26A009 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				5B1D3686F39DDF3F6CCA1B9C /* Assets.xcassets in Resources */,
-				4FD57F226CB1479F8817A31D /* Localizable.xcstrings in Resources */,
+				52268F1500824D002C68F54A /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		09D8F61A2AA804C5771FCF1F /* Sources */ = {
+		02178BB63F626394D486CAA1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FC80958EF060CA9280F153C8 /* PulseTaskDirectApp.swift in Sources */,
-				582297D1686B0876D0E371B2 /* PulseTaskRootScenes.swift in Sources */,
-				FCB5ED03BE6BD051B267DB7B /* StatusBarController.swift in Sources */,
+				9FA618D6A1FB8B878BF11897 /* PulseTaskWidgets.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		54332610BD9E4522FA56150B /* Sources */ = {
+		5A2595C48298383C5C8817E5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B7747AA92E2DFA49EB60C9D8 /* PulseTaskWidgets.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		6ABFB90BCDB26BB920006004 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				1B575174FFD2FE3D9345F62E /* PulseTaskWidgets.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7A66FB49845DADF67990733A /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				EE806F40A857D7A7BA07B0AA /* PulseTaskMASApp.swift in Sources */,
-				11CFBAA721AEF00B51911E8C /* PulseTaskRootScenes.swift in Sources */,
-				612A511803A5AC4AFB2D6B07 /* StatusBarController.swift in Sources */,
+				559D4B0A909E2A30FF0F7D0E /* PulseTaskDirectApp.swift in Sources */,
+				EFC846BA74AD333D5AD3DE99 /* PulseTaskRootScenes.swift in Sources */,
+				73583B8638E5A47DC5D8A3A5 /* StatusBarController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		2AA0898C19E9726E73FBB16B /* PBXTargetDependency */ = {
+		011AF605BD034BF2B073462D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 967F27197F357E1D1939404E /* PulseTaskWidgets-MAS */;
-			targetProxy = 6F9561ED2404EA0174F64D1F /* PBXContainerItemProxy */;
-		};
-		5AE21EB7881618E8614475EC /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = C7688711479B1A37E95A0102 /* PulseTaskWidgets-Direct */;
-			targetProxy = 05B8C7F455480089452881A8 /* PBXContainerItemProxy */;
+			target = ECCC2779060F1E9332329297 /* PulseTaskWidgets */;
+			targetProxy = 4C540847E6322AC5C1641BB6 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		1D748C8A864520DEEF376F32 /* Release */ = {
+		31F031F839C910380B9819D0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "App/MAS/PulseTask-MAS.entitlements";
+				CODE_SIGN_ENTITLEMENTS = App/Direct/PulseTask.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = PulseTask;
@@ -466,17 +313,16 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac.mas;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac;
 				PRODUCT_NAME = PulseTask;
 				SDKROOT = macosx;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APP_STORE";
 			};
-			name = Release;
+			name = Debug;
 		};
-		26C7001387FD404CEE2D0855 /* Debug */ = {
+		4F96DF7DA0638B493A9B12D6 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = "App/Widgets/PulseTaskWidgets-Direct.entitlements";
+				CODE_SIGN_ENTITLEMENTS = App/Widgets/PulseTaskWidgets.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				INFOPLIST_FILE = App/Widgets/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -485,34 +331,31 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac.direct.widgets;
-				PRODUCT_NAME = PulseTaskWidgetsDirect;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac.widgets;
+				PRODUCT_NAME = PulseTaskWidgets;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
 			};
 			name = Debug;
 		};
-		49305E831A56B19A8BEF44A8 /* Debug */ = {
+		5E6B49E0092026EC96E50EE1 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "App/MAS/PulseTask-MAS.entitlements";
+				CODE_SIGN_ENTITLEMENTS = App/Widgets/PulseTaskWidgets.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = PulseTask;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 dennis1979";
+				INFOPLIST_FILE = App/Widgets/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac.mas;
-				PRODUCT_NAME = PulseTask;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac.widgets;
+				PRODUCT_NAME = PulseTaskWidgets;
 				SDKROOT = macosx;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APP_STORE";
+				SKIP_INSTALL = YES;
 			};
-			name = Debug;
+			name = Release;
 		};
 		767440E6AF4593316496D473 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -586,24 +429,26 @@
 			};
 			name = Debug;
 		};
-		8DFDF7D1A5DE617FB6C922C3 /* Debug */ = {
+		772D456457720A50E2D379A3 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = "App/Widgets/PulseTaskWidgets-MAS.entitlements";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/Direct/PulseTask.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				INFOPLIST_FILE = App/Widgets/Info.plist;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = PulseTask;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 dennis1979";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac.mas.widgets;
-				PRODUCT_NAME = PulseTaskWidgetsMAS;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac;
+				PRODUCT_NAME = PulseTask;
 				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
 			};
-			name = Debug;
+			name = Release;
 		};
 		96609241D177B4F5A40C04D6 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -671,96 +516,23 @@
 			};
 			name = Release;
 		};
-		991DE2415A13A4E02A15CEDC /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = "App/Widgets/PulseTaskWidgets-MAS.entitlements";
-				COMBINE_HIDPI_IMAGES = YES;
-				INFOPLIST_FILE = App/Widgets/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac.mas.widgets;
-				PRODUCT_NAME = PulseTaskWidgetsMAS;
-				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
-			};
-			name = Release;
-		};
-		9ABE36BCF069F34DDABF9FE4 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "App/Direct/PulseTask-Direct.entitlements";
-				COMBINE_HIDPI_IMAGES = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = PulseTask;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 dennis1979";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac.direct;
-				PRODUCT_NAME = "PulseTask Direct";
-				SDKROOT = macosx;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DIRECT_BUILD";
-			};
-			name = Release;
-		};
-		9CDA8D24E03068A1D68424C2 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "App/Direct/PulseTask-Direct.entitlements";
-				COMBINE_HIDPI_IMAGES = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = PulseTask;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 dennis1979";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac.direct;
-				PRODUCT_NAME = "PulseTask Direct";
-				SDKROOT = macosx;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DIRECT_BUILD";
-			};
-			name = Debug;
-		};
-		AE42407072768B42A69746A2 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = "App/Widgets/PulseTaskWidgets-Direct.entitlements";
-				COMBINE_HIDPI_IMAGES = YES;
-				INFOPLIST_FILE = App/Widgets/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulsetask.mac.direct.widgets;
-				PRODUCT_NAME = PulseTaskWidgetsDirect;
-				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		1D819031C38FF69EBD1A79EB /* Build configuration list for PBXNativeTarget "PulseTaskWidgets-MAS" */ = {
+		083F1D582F8B809713CC91D2 /* Build configuration list for PBXNativeTarget "PulseTaskWidgets" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				8DFDF7D1A5DE617FB6C922C3 /* Debug */,
-				991DE2415A13A4E02A15CEDC /* Release */,
+				4F96DF7DA0638B493A9B12D6 /* Debug */,
+				5E6B49E0092026EC96E50EE1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		27994AE68EF1B581F4767F1D /* Build configuration list for PBXNativeTarget "PulseTask" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				31F031F839C910380B9819D0 /* Debug */,
+				772D456457720A50E2D379A3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -770,33 +542,6 @@
 			buildConfigurations = (
 				767440E6AF4593316496D473 /* Debug */,
 				96609241D177B4F5A40C04D6 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		A43751CC9FC0BD93836DC728 /* Build configuration list for PBXNativeTarget "PulseTaskWidgets-Direct" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				26C7001387FD404CEE2D0855 /* Debug */,
-				AE42407072768B42A69746A2 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		C772E3F50BDA8522001CC3D9 /* Build configuration list for PBXNativeTarget "PulseTask-Direct" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				9CDA8D24E03068A1D68424C2 /* Debug */,
-				9ABE36BCF069F34DDABF9FE4 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		C79AEF300FC54A493549A5D9 /* Build configuration list for PBXNativeTarget "PulseTask-MAS" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				49305E831A56B19A8BEF44A8 /* Debug */,
-				1D748C8A864520DEEF376F32 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -819,33 +564,21 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		0431DFE51728641E7E0B435F /* AppleSiliconTelemetry */ = {
+		2CC116432C1570AE23A80E32 /* AppleSiliconTelemetry */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AppleSiliconTelemetry;
 		};
-		0BE0EED0CABEE0410A19C43C /* AppleSiliconTelemetry */ = {
+		77FBB26D34D1B39FD6322F69 /* AppleSiliconTelemetry */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AppleSiliconTelemetry;
 		};
-		3A659CE3503F7F6392F7D50F /* TaskManagerUI */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TaskManagerUI;
-		};
-		7A9A3759B04536EBD815A7A5 /* DirectProcessEngine */ = {
+		9501BFEC904B45210AAEDE41 /* DirectProcessEngine */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DirectProcessEngine;
 		};
-		8C10900637A5A808D4924DDA /* AppleSiliconTelemetry */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = AppleSiliconTelemetry;
-		};
-		97D4B59B547C086BA6223097 /* TaskManagerUI */ = {
+		CF10E9924587BB2D8E17D1D5 /* TaskManagerUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TaskManagerUI;
-		};
-		F1ECADE7610C8406A4AA20CF /* AppleSiliconTelemetry */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = AppleSiliconTelemetry;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

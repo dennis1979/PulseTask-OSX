@@ -2,11 +2,13 @@
 
 - **Platform**: macOS 15.0 (Sequoia)+, Apple Silicon (`arm64`) only
 - **Language & UI**: Swift 6 + SwiftUI & AppKit hybrid
-- **Distribution Strategy**: Dual Edition via target-level dependency isolation
-  - `PulseTask-MAS`: App Sandbox enabled, links only `AppleSiliconTelemetry` + `TaskManagerUI` (zero `libproc` / `kill` / `launchd` symbols in binary).
-  - `PulseTask-Direct`: Non-sandboxed (Developer ID + Notarization), additionally links `DirectProcessEngine` for full Windows Task Manager process heatmap, End Task / Force Quit, Details, Startup Apps, and Services.
+- **Distribution**: GitHub Releases (`PulseTask-<version>-arm64.dmg` & `.zip` via GitHub Actions on `macos-15`)
 
-## Packages
-1. `Packages/AppleSiliconTelemetry`: Sandbox-safe collectors (`host_processor_info` with P-Core/E-Core perflevel topology, `host_statistics64` Unified Memory & pressure, `IOAccelerator` + `Metal` GPU, `IOBlockStorageDriver` + `statfs` Disk, `getifaddrs` Network, `IOPSCopyPowerSourcesInfo` + `ThermalState` Power, `NSWorkspace.runningApplications` Apps).
-2. `Packages/DirectProcessEngine`: Non-sandboxed collectors & actions (`libproc` `proc_listallpids` / `proc_pidinfo` / `proc_pid_rusage` / `proc_pidpath`, App/Background/System grouping & helper folding, `kill`/`SIGTERM`/`SIGKILL`/`SIGSTOP`/`SIGCONT`, `setpriority`, LaunchAgents/Daemons scanner).
-3. `Packages/TaskManagerUI`: Shared SwiftUI + AppKit hybrid UI (`Performance` dashboard with sparkline cards and 60s `Canvas` dual P/E-core charts, `Apps` view with Apple/Rosetta badges, `Processes` heatmap hierarchical view, `Details` view, `Startup Apps`, `MenuBarExtra` popover, `Compact Mode`).
+## Targets
+- **`PulseTask`**: Full native macOS Task Manager (`com.pulsetask.mac`), non-sandboxed for unrestricted Darwin `libproc`, process control, Process Inspector, Startup items, and `launchd` Services.
+- **`PulseTaskWidgets`**: Embedded WidgetKit desktop widget extension (`com.pulsetask.mac.widgets`, sandboxed).
+
+## Local Swift Packages
+1. `Packages/AppleSiliconTelemetry`: Hardware telemetry collectors (`host_processor_info` P/E-Core topology, `host_statistics64` Unified Memory & pressure, `IOAccelerator` + `Metal` GPU, `IOBlockStorageDriver` + `statfs` Disk, `getifaddrs` Network, `IOPSCopyPowerSourcesInfo` + `ThermalState` Power, `NSWorkspace.runningApplications` Apps).
+2. `Packages/DirectProcessEngine`: Process & system management engine (`libproc` `proc_listallpids` / `proc_pidinfo` / `proc_pid_rusage` / `proc_pidpath`, App/Background/System grouping & helper folding, `kill`/`SIGTERM`/`SIGKILL`/`SIGSTOP`/`SIGCONT`, `setpriority`, Process Inspector for Open Files & TCP/UDP Sockets, LaunchAgents/Daemons scanner, `launchd` Services).
+3. `Packages/TaskManagerUI`: Shared SwiftUI + AppKit hybrid UI (`Performance` dashboard with 60s `Canvas` dual P/E-core charts and Windows-style double-click Floating Monitor Mode, `Processes` heatmap hierarchical view, `Apps` view, `Details`, `Users`, `Startup`, `Services`, `Process Inspector`, `Settings`, 4-language `L10n`).

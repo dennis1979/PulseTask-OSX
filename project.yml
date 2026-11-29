@@ -36,7 +36,7 @@ packages:
     path: Packages/TaskManagerUI
 
 targets:
-  PulseTaskWidgets-MAS:
+  PulseTaskWidgets:
     type: app-extension
     platform: macOS
     deploymentTarget: "15.0"
@@ -54,7 +54,7 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
-      path: App/Widgets/PulseTaskWidgets-MAS.entitlements
+      path: App/Widgets/PulseTaskWidgets.entitlements
       properties:
         com.apple.security.app-sandbox: true
     dependencies:
@@ -63,71 +63,11 @@ targets:
       - sdk: SwiftUI.framework
     settings:
       base:
-        PRODUCT_NAME: PulseTaskWidgetsMAS
-        PRODUCT_BUNDLE_IDENTIFIER: com.pulsetask.mac.mas.widgets
+        PRODUCT_NAME: PulseTaskWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.pulsetask.mac.widgets
         SKIP_INSTALL: YES
 
-  PulseTaskWidgets-Direct:
-    type: app-extension
-    platform: macOS
-    deploymentTarget: "15.0"
-    sources:
-      - path: App/Widgets
-        excludes:
-          - "**/Info.plist"
-          - "**/*.entitlements"
-      - path: App/Shared/Localizable.xcstrings
-    info:
-      path: App/Widgets/Info.plist
-      properties:
-        CFBundleShortVersionString: $(MARKETING_VERSION)
-        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        NSExtension:
-          NSExtensionPointIdentifier: com.apple.widgetkit-extension
-    entitlements:
-      path: App/Widgets/PulseTaskWidgets-Direct.entitlements
-      properties:
-        com.apple.security.app-sandbox: true
-    dependencies:
-      - package: AppleSiliconTelemetry
-      - sdk: WidgetKit.framework
-      - sdk: SwiftUI.framework
-    settings:
-      base:
-        PRODUCT_NAME: PulseTaskWidgetsDirect
-        PRODUCT_BUNDLE_IDENTIFIER: com.pulsetask.mac.direct.widgets
-        SKIP_INSTALL: YES
-
-  PulseTask-MAS:
-    type: application
-    platform: macOS
-    deploymentTarget: "15.0"
-    sources:
-      - path: App/Shared
-      - path: App/MAS
-        excludes:
-          - "**/*.entitlements"
-    entitlements:
-      path: App/MAS/PulseTask-MAS.entitlements
-      properties:
-        com.apple.security.app-sandbox: true
-    dependencies:
-      - package: AppleSiliconTelemetry
-      - package: TaskManagerUI
-      - target: PulseTaskWidgets-MAS
-        embed: true
-    settings:
-      base:
-        PRODUCT_NAME: PulseTask
-        PRODUCT_BUNDLE_IDENTIFIER: com.pulsetask.mac.mas
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        INFOPLIST_KEY_CFBundleDisplayName: PulseTask
-        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
-        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 dennis1979"
-        GENERATE_INFOPLIST_FILE: YES
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APP_STORE"
-
-  PulseTask-Direct:
+  PulseTask:
     type: application
     platform: macOS
     deploymentTarget: "15.0"
@@ -137,34 +77,28 @@ targets:
         excludes:
           - "**/*.entitlements"
     entitlements:
-      path: App/Direct/PulseTask-Direct.entitlements
+      path: App/Direct/PulseTask.entitlements
       properties:
         com.apple.security.app-sandbox: false
     dependencies:
       - package: AppleSiliconTelemetry
       - package: DirectProcessEngine
       - package: TaskManagerUI
-      - target: PulseTaskWidgets-Direct
+      - target: PulseTaskWidgets
         embed: true
     settings:
       base:
-        PRODUCT_NAME: PulseTask Direct
-        PRODUCT_BUNDLE_IDENTIFIER: com.pulsetask.mac.direct
+        PRODUCT_NAME: PulseTask
+        PRODUCT_BUNDLE_IDENTIFIER: com.pulsetask.mac
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_CFBundleDisplayName: PulseTask
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 dennis1979"
         GENERATE_INFOPLIST_FILE: YES
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIRECT_BUILD"
 
 schemes:
-  PulseTask-MAS:
+  PulseTask:
     build:
       targets:
-        PulseTask-MAS: all
-        PulseTaskWidgets-MAS: all
-  PulseTask-Direct:
-    build:
-      targets:
-        PulseTask-Direct: all
-        PulseTaskWidgets-Direct: all
+        PulseTask: all
+        PulseTaskWidgets: all

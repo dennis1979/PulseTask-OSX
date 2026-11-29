@@ -1,5 +1,6 @@
 # PulseTask — macOS Apple Silicon タスクマネージャー
 
+[![Release](https://img.shields.io/github/v/release/dennis1979/PulseTask-OSX?include_prereleases&color=2563EB)](https://github.com/dennis1979/PulseTask-OSX/releases)
 [![Platform](https://img.shields.io/badge/Platform-macOS%2015.0%2B-000000?logo=apple)](https://www.apple.com/macos/)
 [![Architecture](https://img.shields.io/badge/Arch-Apple%20Silicon%20(arm64)-3B82F6)](https://support.apple.com/ja-jp/116943)
 [![Swift](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)](https://www.swift.org/)
@@ -7,114 +8,62 @@
 
 [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | 日本語
 
-**PulseTask** は、**Apple Silicon (`arm64`)** と **macOS 15 (Sequoia)+** 専用に設計されたネイティブのシステムパフォーマンスモニター＆タスクマネージャーです。Windows 11 タスクマネージャーの高い情報密度とヒートマップの視認性を取り入れつつ、**Swift 6・SwiftUI・AppKit** によって極めて低いオーバーヘッドと洗練された macOS ネイティブ体験を実現しています。
+**PulseTask** は、**Apple Silicon (`arm64`)** と **macOS 15 (Sequoia)+** 専用に開発されたネイティブのシステムパフォーマンスモニター＆タスクマネージャーです。Windows 11 タスクマネージャーの高い情報密度とヒートマップの視認性を取り入れつつ、**Swift 6・SwiftUI・AppKit** で軽量に構築されています。
+
+配布は **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** のみで行っており、サンドボックス制限のないフル機能のプロセスヒートマップ・タスク終了・サービス管理をそのまま利用できます。
+
+---
+
+## ダウンロードとインストール
+
+1. **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** から最新の **`PulseTask-<version>-arm64.dmg`**（または `.zip`）をダウンロードします。
+2. `.dmg` を開き、**`PulseTask.app`** を **`アプリケーション (Applications)`** フォルダにドラッグします。
+3. 初回起動時に Gatekeeper の警告が表示された場合は、`PulseTask.app` を右クリック → **開く** を選択するか、以下を実行してください：
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/PulseTask.app
+   ```
 
 ---
 
 ## 主な機能
 
-- **Apple Silicon 専用パフォーマンスダッシュボード（Performance）**
-  - **CPU モニタリング**：`host_processor_info` および `hw.perflevel*` を直接参照し、「全体」「**高性能コア (Pコア) / 高効率コア (Eコア)** クラスター別」「**全コアグリッド**」の 60 秒リアルタイムグラフを表示。
-  - **ユニファイドメモリ（Unified Memory）**：アクティビティモニタと同等の内訳バー（`アプリ`・`確保済み`・`圧縮済み`・`キャッシュ`・`空き`）、SSD スワップ使用量、およびリアルタイムの **メモリプレッシャー（正常 / 警告 / 危険）** を可視化。
-  - **Apple GPU**：公開 API（`IOAccelerator` / `Metal`）により、`Device`・`Renderer`・`Tiler` の使用率と GPU システムメモリを表示。
-  - **ディスク（NVMe SSD）＆ネットワーク**：リアルタイムの読み書きスループット・IOPS・ボリューム空き容量、およびインターフェース別の通信速度（`getifaddrs`）。
-  - **電源とサーマル状態**：バッテリー残量・充電状態・macOS `ThermalState` を監視し、メモリ圧迫や温度上昇時にアラートを記録。
-- **実行中アプリのアーキテクチャ判別（Apps）**
-  - 起動中のアプリを一覧表示し、**Apple Silicon (`arm64`) ネイティブ** か **Rosetta 2 (`x86_64`)** かをバッジで明示。Rosetta フィルタリング、ウィンドウ切替、Finder で表示に対応。
-- **Windows 風プロセスヒートマップ＆システム制御 *（Direct 版）***
-  - プロセスを **アプリ (Apps)**・**バックグラウンドプロセス**・**macOS システム** に自動分類し、Chrome・Xcode・Electron などの複数ヘルパープロセスを親アプリ配下に折りたたみ集計。
-  - CPU 使用率・物理メモリフットプリント（`ri_phys_footprint`）・ディスク I/O を黄・橙・赤の半透明ヒートマップで強調表示。
-  - コンテキストメニュー操作：**タスクを終了 (`SIGTERM`)**・**強制終了 (`SIGKILL`)**・**一時停止 / 再開**・実行パス／PID コピー・Finder で表示。
-  - **Process Inspector**：選択プロセスの起動引数（`KERN_PROCARGS2`）、開いているファイル（`PROC_PIDFDVNODEPATHINFO`）、TCP/UDP ソケット（`PROC_PIDFDSOCKETINFO`）をオンデマンドで検査。
-  - **詳細 (Details)**・**ユーザー (Users)**・**起動項目 (Startup)**・**`launchd` サービス (Services)** タブを統合。
-- **macOS ネイティブ連携**
-  - 表示項目（CPU / メモリ / GPU / ネットワーク）をカスタマイズ可能な **メニューバー常駐モニター＆ポップオーバー**。
-  - **WidgetKit デスクトップウィジェット**（Small / Medium サイズ対応）。
-  - **コンパクトモード (`⌘M`)**・**常に最前面に表示 (`⌘⇧T`)**・**一時停止 (`⌘P`)**・**設定 (`⌘,`)**。**英語（デフォルト）**・**繁体字中国語 (`zh-Hant`)**・**簡体字中国語 (`zh-Hans`)**・**日本語 (`ja`)** の 4 言語に対応し、システム言語を自動検出します。
+- **Apple Silicon 専用パフォーマンスダッシュボード**
+  - **CPU**：全体・**Pコア / Eコア クラスター別**・**全コアグリッド** の 60 秒リアルタイムグラフ。
+  - **ユニファイドメモリ**：内訳バー（アプリ・確保済み・圧縮済み・キャッシュ・空き）、スワップ、**メモリプレッシャー**。
+  - **Apple GPU・NVMe SSD・ネットワーク・電源＆サーマル状態** のリアルタイム監視。
+  - **Windows 風ダブルクリック切替**：パフォーマンス画面のグラフをダブルクリックすると、アニメーションなしで即座に **フローティングモニターモード** へ切り替わります（再ダブルクリックで復元）。
+- **プロセスヒートマップ＆システム制御**
+  - アプリ・バックグラウンド・システムに自動分類し、複数ヘルパープロセスを親アプリに折りたたみ集計。
+  - CPU・メモリ・ディスクのヒートマップ表示、**タスク終了 (`SIGTERM`)**・**強制終了 (`SIGKILL`)**・**一時停止 / 再開**。
+  - **Process Inspector**：起動引数・開いているファイル・TCP/UDP ソケットを検査。
+  - **実行中アプリ（`Apple` / `Rosetta 2`）・詳細・ユーザー・起動項目・`launchd` サービス** タブ。
+- **メニューバー・ウィジェット・4 言語対応**
+  - **メニューバーリアルタイム監視**（クリックで直接ウィンドウを開く／前面表示）。
+  - **WidgetKit デスクトップウィジェット**（Small / Medium）。
+  - **英語（デフォルト）・繁体字中国語・簡体字中国語・日本語** のシステム言語自動検出に対応。
 
 ---
 
-## デュアルエディション構成（Mac App Store 版 & Direct 版）
-
-Mac App Store の配布には **App Sandbox** が必須であり、他プロセスへの `libproc` 参照や `kill` 操作が制限されます。本プロジェクトでは単一コードベースから **Xcode ターゲット単位の依存分離** により 2 つのエディションをビルドします。
-
-| Xcode ターゲット | App Sandbox | 配布形態 | リンク構成と分離ポリシー |
-| :--- | :---: | :--- | :--- |
-| **`PulseTask-MAS`** | `true`（有効） | Mac App Store | `AppleSiliconTelemetry` + `TaskManagerUI` + `PulseTaskWidgets-MAS` のみリンク（バイナリ内に `libproc` / `kill` / `launchctl` シンボルを一切含まない） |
-| **`PulseTask-Direct`** | `false`（無効） | Direct / DMG / Homebrew | `AppleSiliconTelemetry` + `DirectProcessEngine` + `TaskManagerUI` + `PulseTaskWidgets-Direct` をすべてリンク |
-
-### プロジェクト構成
-
-```text
-PulseTask-OSX/
-├── project.yml                         # XcodeGen プロジェクト定義（arm64, macOS 15+, Swift 6）
-├── PulseTask.xcodeproj/                # MAS・Direct・WidgetKit ターゲットを含む Xcode プロジェクト
-├── App/
-│   ├── Shared/                         # 共通ウィンドウ・MenuBarExtra・設定・アプリアイコン・4言語カタログ
-│   ├── MAS/                            # App Store 版エントリ・Sandbox Entitlements・PrivacyInfo.xcprivacy
-│   ├── Direct/                         # Direct 版エントリ・非サンドボックス Entitlements
-│   └── Widgets/                        # WidgetKit デスクトップウィジェット（Small / Medium）
-├── Packages/
-│   ├── AppleSiliconTelemetry/          # サンドボックス対応テレメトリ基盤（Mach / IOKit / Metal）＆テスト
-│   ├── DirectProcessEngine/            # 非サンドボックス libproc・Inspector・Startup・launchd エンジン＆テスト
-│   └── TaskManagerUI/                  # 共通 SwiftUI ビュー・Canvas グラフ・ヒートマップ UI・ストア
-└── Docs/
-    └── architecture.md                 # アーキテクチャ設計メモ
-```
-
----
-
-## 動作環境
-
-- **ハードウェア**：Apple Silicon 搭載 Mac（`M1` / `M2` / `M3` / `M4` 以降）
-- **OS**：macOS 15.0 (Sequoia) 以降
-- **開発ツール**：Xcode 16 以上（Swift 6.0+）
-- **オプション**：[`xcodegen`](https://github.com/yonaskolb/XcodeGen)（`project.yml` を変更する場合のみ必要）
-
----
-
-## クイックスタート
-
-### クローンして Xcode で開く
+## ビルドと自動リリース（GitHub Actions）
 
 ```bash
 git clone git@github.com:dennis1979/PulseTask-OSX.git
 cd PulseTask-OSX
-open PulseTask.xcodeproj
-```
 
-Xcode 上部のスキーム選択から **`PulseTask-MAS`** または **`PulseTask-Direct`** を選び、**`⌘R`** でビルド＆実行できます。
-
-### コマンドラインからのビルドとテスト
-
-```bash
-# project.yml 変更後に PulseTask.xcodeproj を再生成
-xcodegen generate
-
-# ユニットテストの実行（Swift Testing）
+# ユニットテスト実行
 swift test --package-path Packages/AppleSiliconTelemetry
 swift test --package-path Packages/DirectProcessEngine
 
-# Mac App Store 版（サンドボックス有効）をビルド
-xcodebuild -project PulseTask.xcodeproj -scheme PulseTask-MAS -configuration Debug build
+# ローカルで Release .dmg / .zip をパッケージ化（dist/ に出力）
+./scripts/build-release.sh 0.2.0 1
 
-# Direct 版（フル機能タスクマネージャー）をビルド
-xcodebuild -project PulseTask.xcodeproj -scheme PulseTask-Direct -configuration Debug build
+# タグをプッシュして GitHub Releases へ自動公開
+git tag v0.2.0
+git push origin v0.2.0
 ```
-
----
-
-## キーボードショートカット
-
-| ショートカット | 機能 |
-| :--- | :--- |
-| `⌘P` | リアルタイム更新の一時停止 / 再開 |
-| `⌘⇧T` | 常に最前面に表示（フローティング）の切替 |
-| `⌘M` | コンパクトモード / フル表示の切替 |
-| `⌘,` | 設定ウィンドウを開く（更新速度・外観・言語・メニューバー・アラート） |
 
 ---
 
 ## ライセンス
 
-本プロジェクトは **MIT ライセンス** の下で公開されています。詳細は [LICENSE](LICENSE) をご覧ください。
+**MIT ライセンス** — 詳細は [LICENSE](LICENSE) をご覧ください。
