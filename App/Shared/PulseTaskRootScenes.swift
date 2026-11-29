@@ -16,6 +16,7 @@ public final class PulseTaskAppDelegate: NSObject, NSApplicationDelegate, NSMenu
     ]
 
     private var statusBarController: StatusBarController?
+    private var hotkeyManager: GlobalHotkeyManager?
 
     public override init() {
         super.init()
@@ -30,6 +31,38 @@ public final class PulseTaskAppDelegate: NSObject, NSApplicationDelegate, NSMenu
             statusBarController = StatusBarController(store: store)
         }
         statusBarController?.configureActions(openMainWindow: openMainWindow)
+
+        if hotkeyManager == nil {
+            let manager = GlobalHotkeyManager { [weak self] in
+                self?.bringMainWindowToFront(openMainWindow: openMainWindow)
+            }
+            hotkeyManager = manager
+            store.registerGlobalShortcutHandler { shortcut in
+                manager.register(shortcut)
+            }
+        } else {
+            hotkeyManager?.onTrigger = { [weak self] in
+                self?.bringMainWindowToFront(openMainWindow: openMainWindow)
+            }
+        }
+    }
+
+    private func bringMainWindowToFront(openMainWindow: @escaping () -> Void) {
+        NSApp.activate(ignoringOtherApps: true)
+        if let mainWindow = NSApp.windows.first(where: { window in
+            guard !(window is NSPanel) else { return false }
+            let id = window.identifier?.rawValue ?? ""
+            if id.contains("Settings") || id.contains("settings") { return false }
+            guard window.isVisible || window.isMiniaturized else { return false }
+            return id.contains("main") || window.title == "PulseTask"
+        }) {
+            if mainWindow.isMiniaturized {
+                mainWindow.deminiaturize(nil)
+            }
+            mainWindow.makeKeyAndOrderFront(nil)
+        } else {
+            openMainWindow()
+        }
     }
 
     public func applicationWillFinishLaunching(_ notification: Notification) {

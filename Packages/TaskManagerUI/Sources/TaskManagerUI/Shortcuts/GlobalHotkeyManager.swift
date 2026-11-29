@@ -1,0 +1,107 @@
+import Carbon
+import Foundation
+
+/// Accessibility-permission-free global hotkey manager powered by Carbon `RegisterEventHotKey`.
+@MainActor
+public final class GlobalHotkeyManager {
+    private static let signature: OSType = 0x504C_5354 // 'PLST'
+    private static let hotKeyIDValue: UInt32 = 1
+
+    nonisolated(unsafe) private var eventHandlerRef: EventHandlerRef?
+    nonisolated(unsafe) private var hotKeyRef: EventHotKeyRef?
+    public var onTrigger: (() -> Void)?
+
+    public init(onTrigger: (() -> Void)? = nil) {
+        self.onTrigger = onTrigger
+        installHandler()
+    }
+
+    deinit {
+        if let hotKeyRef {
+            UnregisterEventHotKey(hotKeyRef)
+        }
+        if let eventHandlerRef {
+            RemoveEventHandler(eventHandlerRef)
+        }
+    }
+
+    @discardableResult
+    public func register(_ shortcut: GlobalShortcut?) -> ShortcutConflictStatus {
+        unregister()
+
+        guard let shortcut else {
+            return .none
+        }
+
+        let precheck = ShortcutConflictChecker.check(shortcut)
+        if precheck == .systemReserved {
+            return .systemReserved
+        }
+
+        var ref: EventHotKeyRef?
+        let id = EventHotKeyID(signature: Self.signature, id: Self.hotKeyIDValue)
+        let status = RegisterEventHotKey(
+            shortcut.keyCode,
+            shortcut.carbonModifiers,
+            id,
+            GetApplicationEventTarget(),
+            0,
+            &ref
+        )
+
+        guard status == noErr, let ref else {
+            return .registrationFailed(status)
+        }
+
+        hotKeyRef = ref
+        return precheck
+    }
+
+    public func unregister() {
+        if let existing = hotKeyRef {
+            UnregisterEventHotKey(existing)
+            hotKeyRef = nil
+        }
+    }
+
+    private func installHandler() {
+        var eventSpec = EventTypeSpec(
+            eventClass: OSType(kEventClassKeyboard),
+            eventKind: UInt32(kEventHotKeyPressed)
+        )
+        let userData = Unmanaged.passUnretained(self).toOpaque()
+        let callback: EventHandlerUPP = { _, eventRef, userData in
+            guard let eventRef, let userData else { return OSStatus(eventNotHandledErr) }
+            var hotKeyID = EventHotKeyID()
+            let err = GetEventParameter(
+                eventRef,
+                EventParamName(kEventParamDirectObject),
+                EventParamType(typeEventHotKeyID),
+                nil,
+                MemoryLayout<EventHotKeyID>.size,
+                nil,
+                &hotKeyID
+            )
+            guard err == noErr,
+                  hotKeyID.signature == GlobalHotkeyManager.signature,
+                  hotKeyID.id == GlobalHotkeyManager.hotKeyIDValue else {
+                return OSStatus(eventNotHandledErr)
+            }
+
+            let manager = Unmanaged<GlobalHotkeyManager>.fromOpaque(userData).takeUnretainedValue()
+            MainActor.assumeIsolated {
+                manager.onTrigger?()
+            }
+            return noErr
+        }
+
+        InstallEventHandler(
+            GetApplicationEventTarget(),
+            callback,
+            1,
+            &eventSpec,
+            userData,
+            &eventHandlerRef
+        )
+    }
+}

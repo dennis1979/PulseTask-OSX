@@ -19,11 +19,15 @@ public struct SettingsView: View {
             alertsTab
                 .tabItem { Label(store.t("Alerts"), systemImage: "bell.badge") }
         }
-        .frame(width: 500, height: 360)
+        .frame(width: 520, height: 430)
     }
 
     private var generalTab: some View {
         Form {
+            Section(store.t("Global Shortcut")) {
+                ShortcutRecorderRow(store: store)
+            }
+
             Picker(store.t("Language"), selection: $store.appLanguage) {
                 ForEach(AppLanguage.allCases) { lang in
                     Text(lang == .system ? store.t("System Default") : lang.displayName).tag(lang)

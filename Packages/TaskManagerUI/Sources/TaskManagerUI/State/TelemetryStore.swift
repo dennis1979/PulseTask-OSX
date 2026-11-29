@@ -134,6 +134,33 @@ public final class TelemetryStore {
     public var alertsEnabled: Bool = true
     public var thermalAlertsEnabled: Bool = true
     public var alertEvents: [TelemetryAlertEvent] = []
+    public private(set) var globalShortcut: GlobalShortcut?
+    public private(set) var globalShortcutStatus: ShortcutConflictStatus = .none
+    private var globalShortcutRegistrar: ((GlobalShortcut?) -> ShortcutConflictStatus)?
+
+    public func registerGlobalShortcutHandler(_ handler: @escaping (GlobalShortcut?) -> ShortcutConflictStatus) {
+        globalShortcutRegistrar = handler
+        globalShortcutStatus = handler(globalShortcut)
+    }
+
+    public func setGlobalShortcut(_ shortcut: GlobalShortcut?) {
+        if let shortcut {
+            let status = globalShortcutRegistrar?(shortcut) ?? ShortcutConflictChecker.check(shortcut)
+            if status == .systemReserved {
+                globalShortcutStatus = status
+                return
+            }
+            globalShortcut = shortcut
+            globalShortcutStatus = status
+            if let encoded = try? JSONEncoder().encode(shortcut) {
+                UserDefaults.standard.set(encoded, forKey: "PulseTask.GlobalShortcut")
+            }
+        } else {
+            globalShortcut = nil
+            globalShortcutStatus = globalShortcutRegistrar?(nil) ?? .none
+            UserDefaults.standard.removeObject(forKey: "PulseTask.GlobalShortcut")
+        }
+    }
 
     public func switchToTab(_ tab: SidebarTab) {
         guard availableTabs.contains(tab) else { return }
@@ -254,6 +281,10 @@ public final class TelemetryStore {
             self.isMenuBarMonitorEnabled = UserDefaults.standard.bool(forKey: "PulseTask.MenuBarEnabled")
         } else {
             self.isMenuBarMonitorEnabled = true
+        }
+        if let data = UserDefaults.standard.data(forKey: "PulseTask.GlobalShortcut"),
+           let savedShortcut = try? JSONDecoder().decode(GlobalShortcut.self, from: data) {
+            self.globalShortcut = savedShortcut
         }
         let profile = HardwareProfileCollector.collect()
         self.hardwareProfile = profile

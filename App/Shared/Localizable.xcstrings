@@ -393,6 +393,34 @@
         }
       }
     },
+    "Active — press anywhere to open PulseTask": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active — press anywhere to open PulseTask"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已啟用 — 在任何畫面按下即可叫出 PulseTask"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已启用 — 在任意界面按下即可唤出 PulseTask"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効 — どこからでも押して PulseTask を開けます"
+          }
+        }
+      }
+    },
     "Alert on Memory Pressure Warning / Critical": {
       "localizations": {
         "en": {
@@ -1009,6 +1037,34 @@
         }
       }
     },
+    "Blocked: this shortcut is reserved by macOS. Please choose another combination.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocked: this shortcut is reserved by macOS. Please choose another combination."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已阻擋：此組合鍵為 macOS 系統保留，請改用其他按鍵。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已阻止：此组合键为 macOS 系统保留，请改用其他按键。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブロック: このショートカットは macOS で予約されています。別の組み合わせを選んでください。"
+          }
+        }
+      }
+    },
     "Build": {
       "localizations": {
         "en": {
@@ -1177,6 +1233,62 @@
         }
       }
     },
+    "Clear Shortcut": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Shortcut"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除快捷鍵"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除快捷键"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショートカットを消去"
+          }
+        }
+      }
+    },
+    "Click to Record": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click to Record"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點擊錄製快捷鍵"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击录制快捷键"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックして記録"
+          }
+        }
+      }
+    },
     "Compact Apps Mode": {
       "localizations": {
         "en": {
@@ -1313,6 +1425,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "圧縮済み"
+          }
+        }
+      }
+    },
+    "Conflict: unable to register shortcut (may already be in use by another app).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflict: unable to register shortcut (may already be in use by another app)."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "衝突：無法註冊此快捷鍵（可能已被其他應用程式佔用）。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冲突：无法注册此快捷键（可能已被其他应用占用）。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "競合: ショートカットを登録できません（他のアプリで使用中の可能性があります）。"
           }
         }
       }
@@ -2433,6 +2573,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "グローバルエージェント"
+          }
+        }
+      }
+    },
+    "Global Shortcut": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Global Shortcut"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全域快捷鍵"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全局快捷键"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グローバルショートカット"
           }
         }
       }
@@ -3861,6 +4029,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "電源ソース"
+          }
+        }
+      }
+    },
+    "Press Shortcut...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press Shortcut..."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請按下組合鍵..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请按下组合键..."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショートカットを入力..."
           }
         }
       }
@@ -5685,6 +5881,34 @@
         }
       }
     },
+    "Use ⌃⇧Esc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use ⌃⇧Esc"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "套用 ⌃⇧Esc"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用 ⌃⇧Esc"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌃⇧Esc を設定"
+          }
+        }
+      }
+    },
     "Used %@ / %@ (Swap: %@)": {
       "localizations": {
         "en": {
@@ -5933,6 +6157,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "警告"
+          }
+        }
+      }
+    },
+    "Warning: this shortcut conflicts with an enabled macOS system shortcut.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warning: this shortcut conflicts with an enabled macOS system shortcut."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "警告：此快捷鍵與目前啟用的 macOS 系統快捷鍵衝突。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "警告：此快捷键与当前启用的 macOS 系统快捷键冲突。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "警告: 有効な macOS システムショートカットと競合しています。"
           }
         }
       }

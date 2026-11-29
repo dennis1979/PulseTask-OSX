@@ -22,7 +22,8 @@ let package = Package(
                 .product(name: "AppleSiliconTelemetry", package: "AppleSiliconTelemetry")
             ],
             linkerSettings: [
-                .linkedFramework("AppKit")
+                .linkedFramework("AppKit"),
+                .linkedFramework("Carbon")
             ]
         )
     ]
