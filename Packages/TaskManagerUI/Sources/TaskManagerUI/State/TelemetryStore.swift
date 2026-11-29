@@ -1,0 +1,365 @@
+import AppKit
+import AppleSiliconTelemetry
+import Foundation
+import Observation
+
+public enum SidebarTab: String, Identifiable, CaseIterable, Sendable {
+    case performance = "Performance"
+    case processes = "Processes"
+    case apps = "Apps"
+    case startup = "Startup"
+    case users = "Users"
+    case details = "Details"
+    case services = "Services"
+
+    public var id: String { rawValue }
+
+    public var systemImage: String {
+        switch self {
+        case .performance: return "gauge.with.dots.needle.33percent"
+        case .processes: return "square.stack.3d.up"
+        case .apps: return "app.badge"
+        case .startup: return "bolt.horizontal.circle"
+        case .users: return "person.2"
+        case .details: return "list.bullet.rectangle"
+        case .services: return "gearshape.2"
+        }
+    }
+}
+
+public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
+    case dark = "Dark"
+    case light = "Light"
+    case system = "System"
+
+    public var id: String { rawValue }
+}
+
+public struct TelemetryAlertEvent: Identifiable, Sendable, Equatable {
+    public let id: UUID
+    public let timestamp: Date
+    public let title: String
+    public let message: String
+    public let isCritical: Bool
+
+    public init(timestamp: Date = Date(), title: String, message: String, isCritical: Bool) {
+        self.id = UUID()
+        self.timestamp = timestamp
+        self.title = title
+        self.message = message
+        self.isCritical = isCritical
+    }
+}
+
+public enum PerformanceMetric: String, Identifiable, CaseIterable, Sendable {
+    case cpu = "CPU"
+    case memory = "Memory"
+    case gpu = "GPU"
+    case disk = "Disk (SSD)"
+    case network = "Network"
+    case power = "Power & Thermal"
+
+    public var id: String { rawValue }
+}
+
+public enum CPUChartMode: String, CaseIterable, Identifiable, Sendable {
+    case overall = "Overall"
+    case peClusters = "P / E Cores"
+    case allCores = "All Cores"
+
+    public var id: String { rawValue }
+}
+
+public enum RefreshInterval: Double, CaseIterable, Identifiable, Sendable {
+    case high = 0.5
+    case normal = 1.0
+    case low = 2.0
+
+    public var id: Double { rawValue }
+
+    public var label: String {
+        switch self {
+        case .high: return "High (0.5s)"
+        case .normal: return "Normal (1s)"
+        case .low: return "Low (2s)"
+        }
+    }
+}
+
+@MainActor
+@Observable
+public final class TelemetryStore {
+    public let capabilities: AppCapabilities
+    public let hardwareProfile: AppleSiliconProfile
+
+    public var selectedTab: SidebarTab = .performance
+    public var selectedMetric: PerformanceMetric = .cpu
+    public var cpuViewMode: CPUChartMode = .peClusters
+    public var refreshInterval: RefreshInterval = .normal
+    public var isPaused: Bool = false
+    public var isAlwaysOnTop: Bool = false
+    public var isCompactMode: Bool = false
+    public var searchText: String = ""
+    public var lastErrorMessage: String?
+
+    // Preferences
+    public var appearanceMode: AppearanceMode = .dark
+    public var showMenuBarCPU: Bool = true
+    public var showMenuBarMemory: Bool = true
+    public var showMenuBarGPU: Bool = false
+    public var showMenuBarNetwork: Bool = false
+    public var alertsEnabled: Bool = true
+    public var thermalAlertsEnabled: Bool = true
+    public var alertEvents: [TelemetryAlertEvent] = []
+
+    // Inspector & Services state
+    public var inspectedProcess: ProcessNode?
+    public private(set) var inspectionDetails: ProcessInspectionDetails?
+    public private(set) var launchdServices: [LaunchdServiceInfo] = []
+
+    public private(set) var snapshot: SystemTelemetrySnapshot
+    public private(set) var processSnapshot: ProcessSnapshot = .empty
+    public private(set) var startupEntries: [StartupEntry] = []
+
+    private var lastPressureLevel: MemoryPressureLevel = .normal
+    private var lastThermalState: ThermalStatus = .nominal
+
+    // 60-second fixed-capacity ring buffers
+    private var cpuTotalBuf = RingBuffer<Double>(capacity: 60)
+    private var cpuPBuf = RingBuffer<Double>(capacity: 60)
+    private var cpuEBuf = RingBuffer<Double>(capacity: 60)
+    private var perCoreBufs: [Int: RingBuffer<Double>] = [:]
+    private var memoryBuf = RingBuffer<Double>(capacity: 60)
+    private var gpuBuf = RingBuffer<Double>(capacity: 60)
+    private var gpuRendererBuf = RingBuffer<Double>(capacity: 60)
+    private var gpuTilerBuf = RingBuffer<Double>(capacity: 60)
+    private var diskReadBuf = RingBuffer<Double>(capacity: 60)
+    private var diskWriteBuf = RingBuffer<Double>(capacity: 60)
+    private var netDownBuf = RingBuffer<Double>(capacity: 60)
+    private var netUpBuf = RingBuffer<Double>(capacity: 60)
+
+    public var cpuTotalHistory: [Double] { cpuTotalBuf.elements }
+    public var cpuPClusterHistory: [Double] { cpuPBuf.elements }
+    public var cpuEClusterHistory: [Double] { cpuEBuf.elements }
+    public var memoryHistory: [Double] { memoryBuf.elements }
+    public var gpuHistory: [Double] { gpuBuf.elements }
+    public var gpuRendererHistory: [Double] { gpuRendererBuf.elements }
+    public var gpuTilerHistory: [Double] { gpuTilerBuf.elements }
+    public var diskReadHistory: [Double] { diskReadBuf.elements }
+    public var diskWriteHistory: [Double] { diskWriteBuf.elements }
+    public var netDownHistory: [Double] { netDownBuf.elements }
+    public var netUpHistory: [Double] { netUpBuf.elements }
+
+    public func history(forCore coreID: Int) -> [Double] {
+        perCoreBufs[coreID]?.elements ?? []
+    }
+
+    public var availableTabs: [SidebarTab] {
+        if capabilities.supportsFullProcessList {
+            return [.performance, .processes, .apps, .startup, .users, .details, .services]
+        }
+        return [.performance, .apps]
+    }
+
+    public var userSummaries: [UserResourceSummary] {
+        let grouped = Dictionary(grouping: processSnapshot.flatProcesses, by: \.user)
+        return grouped.map { username, nodes in
+            UserResourceSummary(
+                username: username,
+                processCount: nodes.count,
+                cpuPercent: nodes.reduce(0) { $0 + $1.cpuPercent },
+                memoryBytes: nodes.reduce(0) { $0 + $1.memoryBytes },
+                diskBytesPerSec: nodes.reduce(0) { $0 + $1.totalDiskBytesPerSec }
+            )
+        }
+        .sorted { $0.memoryBytes > $1.memoryBytes }
+    }
+
+    private let engine: SystemTelemetryEngine
+    private let processProvider: (any ProcessTelemetryProvider)?
+    private var pollingTask: Task<Void, Never>?
+    private var iconCache: [String: NSImage] = [:]
+
+    public init(
+        capabilities: AppCapabilities,
+        processProvider: (any ProcessTelemetryProvider)? = nil
+    ) {
+        self.capabilities = capabilities
+        self.processProvider = processProvider
+        let profile = HardwareProfileCollector.collect()
+        self.hardwareProfile = profile
+        self.engine = SystemTelemetryEngine(profile: profile)
+        self.snapshot = SystemTelemetrySnapshot(
+            timestamp: Date(),
+            cpu: .empty,
+            memory: .empty,
+            gpu: .empty,
+            disk: .empty,
+            network: .empty,
+            power: .empty,
+            runningApps: WorkspaceAppCollector.collect()
+        )
+    }
+
+    public func start() {
+        guard pollingTask == nil else { return }
+        pollingTask = Task { [weak self] in
+            guard let self else { return }
+            await self.refreshOnce()
+            if self.capabilities.supportsLaunchdManagement {
+                await self.refreshStartupEntries()
+            }
+            while !Task.isCancelled {
+                let intervalNs = UInt64(self.refreshInterval.rawValue * 1_000_000_000)
+                try? await Task.sleep(nanoseconds: intervalNs)
+                if Task.isCancelled { break }
+                if !self.isPaused {
+                    await self.refreshOnce()
+                }
+            }
+        }
+    }
+
+    public func stop() {
+        pollingTask?.cancel()
+        pollingTask = nil
+    }
+
+    public func refreshOnce() async {
+        let workspaceApps = WorkspaceAppCollector.collect()
+        let newSnapshot = await engine.sample(runningApps: workspaceApps)
+        self.snapshot = newSnapshot
+        recordHistories(newSnapshot)
+        evaluateAlerts(for: newSnapshot)
+
+        if let provider = processProvider {
+            let shouldSampleProcesses =
+                selectedTab == .processes ||
+                selectedTab == .details ||
+                selectedTab == .users ||
+                processSnapshot.totalProcessCount == 0
+            if shouldSampleProcesses {
+                self.processSnapshot = await provider.sampleProcesses(workspaceApps: workspaceApps)
+            }
+        }
+    }
+
+    public func refreshStartupEntries() async {
+        guard let provider = processProvider else { return }
+        startupEntries = await provider.loadStartupEntries()
+    }
+
+    public func refreshLaunchdServices() async {
+        guard let provider = processProvider else { return }
+        launchdServices = await provider.loadLaunchdServices()
+    }
+
+    public func controlLaunchdService(label: String, start: Bool) async {
+        guard let provider = processProvider else { return }
+        do {
+            try await provider.controlLaunchdService(label: label, start: start)
+            lastErrorMessage = nil
+            try? await Task.sleep(for: .milliseconds(200))
+            await refreshLaunchdServices()
+        } catch {
+            lastErrorMessage = error.localizedDescription
+        }
+    }
+
+    public func inspect(node: ProcessNode) async {
+        guard let provider = processProvider else { return }
+        inspectedProcess = node
+        inspectionDetails = nil
+        inspectionDetails = await provider.inspectProcess(pid: node.pid)
+    }
+
+    public func performProcessAction(_ action: ProcessAction, pid: pid_t) async {
+        guard let provider = processProvider else { return }
+        do {
+            try await provider.performAction(action, pid: pid)
+            lastErrorMessage = nil
+            try? await Task.sleep(for: .milliseconds(150))
+            await refreshOnce()
+        } catch {
+            lastErrorMessage = error.localizedDescription
+        }
+    }
+
+    public func icon(forAppURL url: URL?, fallbackPath: String? = nil) -> NSImage {
+        let key = url?.path ?? fallbackPath ?? "__default__"
+        if let cached = iconCache[key] {
+            return cached
+        }
+        let img: NSImage
+        if let path = url?.path ?? fallbackPath, FileManager.default.fileExists(atPath: path) {
+            img = NSWorkspace.shared.icon(forFile: path)
+        } else {
+            img = NSImage(systemSymbolName: "terminal", accessibilityDescription: nil) ?? NSImage()
+        }
+        if iconCache.count > 256 {
+            iconCache.removeAll(keepingCapacity: true)
+        }
+        iconCache[key] = img
+        return img
+    }
+
+    private func recordHistories(_ snap: SystemTelemetrySnapshot) {
+        cpuTotalBuf.append(snap.cpu.totalPercent)
+        cpuPBuf.append(snap.cpu.performanceClusterPercent)
+        cpuEBuf.append(snap.cpu.efficiencyClusterPercent)
+
+        for core in snap.cpu.perCore {
+            var buf = perCoreBufs[core.id] ?? RingBuffer<Double>(capacity: 60)
+            buf.append(core.totalPercent)
+            perCoreBufs[core.id] = buf
+        }
+
+        memoryBuf.append(snap.memory.usedPercent)
+        gpuBuf.append(snap.gpu.deviceUtilizationPercent)
+        gpuRendererBuf.append(snap.gpu.rendererUtilizationPercent)
+        gpuTilerBuf.append(snap.gpu.tilerUtilizationPercent)
+        diskReadBuf.append(snap.disk.readBytesPerSec)
+        diskWriteBuf.append(snap.disk.writeBytesPerSec)
+        netDownBuf.append(snap.network.totalDownloadBytesPerSec)
+        netUpBuf.append(snap.network.totalUploadBytesPerSec)
+    }
+
+    private func evaluateAlerts(for snap: SystemTelemetrySnapshot) {
+        if alertsEnabled {
+            let currentPressure = snap.memory.pressureLevel
+            if currentPressure != lastPressureLevel && currentPressure != .normal {
+                let isCrit = currentPressure == .critical
+                let event = TelemetryAlertEvent(
+                    timestamp: snap.timestamp,
+                    title: "Memory Pressure: \(currentPressure.rawValue)",
+                    message: "Used \(TelemetryFormatters.bytes(snap.memory.usedBytes)) / \(TelemetryFormatters.bytes(snap.memory.totalBytes)) (Swap: \(TelemetryFormatters.bytes(snap.memory.swapUsedBytes)))",
+                    isCritical: isCrit
+                )
+                appendAlert(event)
+            }
+            lastPressureLevel = currentPressure
+        }
+
+        if thermalAlertsEnabled {
+            let currentThermal = snap.power.thermalState
+            if currentThermal != lastThermalState && (currentThermal == .serious || currentThermal == .critical) {
+                let isCrit = currentThermal == .critical
+                let event = TelemetryAlertEvent(
+                    timestamp: snap.timestamp,
+                    title: "Thermal State: \(currentThermal.rawValue)",
+                    message: "\(hardwareProfile.chipName) is experiencing elevated thermal pressure.",
+                    isCritical: isCrit
+                )
+                appendAlert(event)
+            }
+            lastThermalState = currentThermal
+        }
+    }
+
+    private func appendAlert(_ event: TelemetryAlertEvent) {
+        alertEvents.insert(event, at: 0)
+        if alertEvents.count > 30 {
+            alertEvents.removeLast(alertEvents.count - 30)
+        }
+    }
+}

@@ -1,0 +1,298 @@
+import AppleSiliconTelemetry
+import SwiftUI
+
+/// Direct Edition Windows-11-inspired Processes Heatmap view with grouped Apps & expandable helpers.
+public struct ProcessesHeatmapView: View {
+    @Bindable var store: TelemetryStore
+    @State private var selectedPID: pid_t?
+    @State private var expandedAppIDs: Set<String> = []
+    @State private var showAppsGroup = true
+    @State private var showBackgroundGroup = true
+    @State private var showSystemGroup = false
+    @State private var sortColumn: ProcessSortColumn = .cpu
+    @State private var sortAscending = false
+
+    public enum ProcessSortColumn: String, CaseIterable {
+        case name = "Name"
+        case cpu = "CPU"
+        case memory = "Memory"
+        case disk = "Disk"
+    }
+
+    public init(store: TelemetryStore) {
+        self.store = store
+    }
+
+    public var body: some View {
+        VStack(spacing: 0) {
+            // Action header bar
+            HStack(spacing: 12) {
+                Text("Processes")
+                    .font(.system(size: 16, weight: .bold))
+                Text("\(store.processSnapshot.totalProcessCount) processes · \(store.processSnapshot.totalThreadCount) threads")
+                    .font(.system(size: 11.5).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Spacer()
+
+                if let error = store.lastErrorMessage {
+                    Text(error)
+                        .font(.system(size: 11))
+                        .foregroundStyle(PulseTheme.memoryRed)
+                        .lineLimit(1)
+                }
+
+                Button("Inspect") {
+                    guard let pid = selectedPID,
+                          let node = store.processSnapshot.flatProcesses.first(where: { $0.pid == pid }) else { return }
+                    Task { await store.inspect(node: node) }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(selectedPID == nil)
+
+                Button("End Task") {
+                    guard let pid = selectedPID else { return }
+                    Task { await store.performProcessAction(.terminate, pid: pid) }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(PulseTheme.memoryRed)
+                .controlSize(.small)
+                .disabled(selectedPID == nil)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(Color.primary.opacity(0.02))
+
+            Divider()
+
+            // Column headers
+            HStack(spacing: 0) {
+                sortableHeader("Name", column: .name, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 12)
+                Text("Arch")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 72, alignment: .center)
+                sortableHeader("CPU", column: .cpu, alignment: .trailing)
+                    .frame(width: 84, alignment: .trailing)
+                sortableHeader("Memory", column: .memory, alignment: .trailing)
+                    .frame(width: 96, alignment: .trailing)
+                sortableHeader("Disk", column: .disk, alignment: .trailing)
+                    .frame(width: 96, alignment: .trailing)
+            }
+            .padding(.vertical, 7)
+            .padding(.trailing, 12)
+            .background(Color.primary.opacity(0.03))
+
+            Divider()
+
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    let apps = filteredAndSorted(store.processSnapshot.groupedApps)
+                    groupHeader(title: "Apps (\(apps.count))", isExpanded: $showAppsGroup)
+                    if showAppsGroup {
+                        ForEach(apps) { app in
+                            processRow(app, isChild: false)
+                            if expandedAppIDs.contains(app.id) {
+                                ForEach(app.children) { child in
+                                    processRow(child, isChild: true)
+                                }
+                            }
+                        }
+                    }
+
+                    let background = filteredAndSorted(store.processSnapshot.backgroundProcesses)
+                    groupHeader(title: "Background Processes (\(background.count))", isExpanded: $showBackgroundGroup)
+                    if showBackgroundGroup {
+                        ForEach(background) { proc in
+                            processRow(proc, isChild: false)
+                        }
+                    }
+
+                    let system = filteredAndSorted(store.processSnapshot.systemProcesses)
+                    groupHeader(title: "macOS System (\(system.count))", isExpanded: $showSystemGroup)
+                    if showSystemGroup {
+                        ForEach(system) { proc in
+                            processRow(proc, isChild: false)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func sortableHeader(_ title: String, column: ProcessSortColumn, alignment: Alignment) -> some View {
+        Button {
+            if sortColumn == column {
+                sortAscending.toggle()
+            } else {
+                sortColumn = column
+                sortAscending = (column == .name)
+            }
+        } label: {
+            HStack(spacing: 3) {
+                if sortColumn == column {
+                    Image(systemName: sortAscending ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 9, weight: .bold))
+                }
+                Text(title)
+                    .font(.system(size: 11.5, weight: .semibold))
+            }
+            .foregroundStyle(sortColumn == column ? .primary : .secondary)
+            .frame(maxWidth: .infinity, alignment: alignment)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func groupHeader(title: String, isExpanded: Binding<Bool>) -> some View {
+        Button {
+            isExpanded.wrappedValue.toggle()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: isExpanded.wrappedValue ? "chevron.down" : "chevron.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 14)
+                Text(title)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color.primary.opacity(0.025))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func processRow(_ node: ProcessNode, isChild: Bool) -> some View {
+        let isSelected = selectedPID == node.pid
+        let hasChildren = !node.children.isEmpty
+        let isExpanded = expandedAppIDs.contains(node.id)
+
+        return HStack(spacing: 0) {
+            HStack(spacing: 7) {
+                if isChild {
+                    Spacer().frame(width: 24)
+                } else if hasChildren {
+                    Button {
+                        if isExpanded {
+                            expandedAppIDs.remove(node.id)
+                        } else {
+                            expandedAppIDs.insert(node.id)
+                        }
+                    } label: {
+                        Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
+                            .font(.system(size: 9.5, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 14, height: 14)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Spacer().frame(width: 14)
+                }
+
+                Image(nsImage: store.icon(forAppURL: node.bundleURL, fallbackPath: node.executablePath))
+                    .resizable()
+                    .frame(width: 17, height: 17)
+
+                Text(hasChildren ? "\(node.name) (\(node.processCount))" : node.name)
+                    .font(.system(size: 12.5, weight: isChild ? .regular : .medium))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 10)
+            .padding(.trailing, 8)
+
+            ArchitectureBadge(architecture: node.architecture)
+                .frame(width: 72, alignment: .center)
+
+            Text(String(format: "%.1f%%", node.cpuPercent))
+                .font(.system(size: 12).monospacedDigit())
+                .frame(width: 84, height: 28, alignment: .trailing)
+                .padding(.trailing, 8)
+                .background(PulseTheme.cpuHeatmap(percent: node.cpuPercent))
+
+            Text(TelemetryFormatters.bytes(node.memoryBytes))
+                .font(.system(size: 12).monospacedDigit())
+                .frame(width: 96, height: 28, alignment: .trailing)
+                .padding(.trailing, 8)
+                .background(PulseTheme.memoryHeatmap(bytes: node.memoryBytes, totalBytes: store.hardwareProfile.totalMemoryBytes))
+
+            Text(TelemetryFormatters.bytesPerSecond(node.totalDiskBytesPerSec))
+                .font(.system(size: 12).monospacedDigit())
+                .frame(width: 96, height: 28, alignment: .trailing)
+                .padding(.trailing, 12)
+                .background(PulseTheme.diskHeatmap(bytesPerSec: node.totalDiskBytesPerSec))
+        }
+        .background(isSelected ? Color.accentColor.opacity(0.24) : Color.clear)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            selectedPID = node.pid
+        }
+        .contextMenu {
+            Button("Inspect Open Files & Sockets") {
+                Task { await store.inspect(node: node) }
+            }
+            Divider()
+            Button("End Task (SIGTERM)") {
+                Task { await store.performProcessAction(.terminate, pid: node.pid) }
+            }
+            Button("Force Quit (SIGKILL)") {
+                Task { await store.performProcessAction(.forceTerminate, pid: node.pid) }
+            }
+            Divider()
+            Button("Suspend (SIGSTOP)") {
+                Task { await store.performProcessAction(.suspend, pid: node.pid) }
+            }
+            Button("Resume (SIGCONT)") {
+                Task { await store.performProcessAction(.resume, pid: node.pid) }
+            }
+            Divider()
+            if let path = node.executablePath {
+                Button("Reveal in Finder") {
+                    WorkspaceAppCollector.revealInFinder(url: node.bundleURL ?? URL(fileURLWithPath: path))
+                }
+                Button("Copy Executable Path") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(path, forType: .string)
+                }
+            }
+            Button("Copy PID (\(node.pid))") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString("\(node.pid)", forType: .string)
+            }
+        }
+    }
+
+    private func filteredAndSorted(_ nodes: [ProcessNode]) -> [ProcessNode] {
+        let query = store.searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let filtered: [ProcessNode]
+        if query.isEmpty {
+            filtered = nodes
+        } else {
+            filtered = nodes.filter { node in
+                node.name.lowercased().contains(query) ||
+                "\(node.pid)".contains(query) ||
+                node.children.contains { $0.name.lowercased().contains(query) }
+            }
+        }
+
+        return filtered.sorted { lhs, rhs in
+            let ordered: Bool
+            switch sortColumn {
+            case .name:
+                ordered = lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+            case .cpu:
+                ordered = lhs.cpuPercent < rhs.cpuPercent
+            case .memory:
+                ordered = lhs.memoryBytes < rhs.memoryBytes
+            case .disk:
+                ordered = lhs.totalDiskBytesPerSec < rhs.totalDiskBytesPerSec
+            }
+            return sortAscending ? ordered : !ordered
+        }
+    }
+}

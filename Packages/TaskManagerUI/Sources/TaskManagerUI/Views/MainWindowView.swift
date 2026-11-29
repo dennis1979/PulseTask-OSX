@@ -1,0 +1,218 @@
+import AppleSiliconTelemetry
+import SwiftUI
+
+public struct MainWindowView: View {
+    @Bindable var store: TelemetryStore
+
+    public init(store: TelemetryStore) {
+        self.store = store
+    }
+
+    public var body: some View {
+        Group {
+            if store.isCompactMode {
+                CompactModeView(store: store)
+            } else {
+                fullWindowLayout
+            }
+        }
+        .background(WindowLevelSetter(isFloating: store.isAlwaysOnTop))
+        .sheet(item: $store.inspectedProcess) { node in
+            ProcessInspectorSheet(store: store, node: node)
+        }
+        .onAppear {
+            store.start()
+        }
+    }
+
+    private var fullWindowLayout: some View {
+        HStack(spacing: 0) {
+            // Left frosted navigation sidebar
+            VStack(spacing: 6) {
+                HStack(spacing: 6) {
+                    Image(systemName: "waveform.path.ecg")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(PulseTheme.pCoreBlue)
+                    Text("PulseTask")
+                        .font(.system(size: 14, weight: .bold))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
+                .padding(.bottom, 6)
+
+                ForEach(store.availableTabs) { tab in
+                    SidebarItemButton(
+                        tab: tab,
+                        isSelected: store.selectedTab == tab
+                    ) {
+                        store.selectedTab = tab
+                    }
+                }
+
+                Spacer()
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(store.capabilities.editionName)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    Text("Apple Silicon")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.tertiary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 12)
+            }
+            .frame(width: 148)
+            .background(.ultraThinMaterial)
+
+            Divider()
+
+            // Main content area
+            VStack(spacing: 0) {
+                topToolbar
+                Divider()
+                activeTabContent
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .frame(minWidth: 920, idealWidth: 1120, minHeight: 600, idealHeight: 700)
+    }
+
+    private var topToolbar: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                    .font(.system(size: 12))
+                TextField("Search apps, processes, or metrics...", text: $store.searchText)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 12.5))
+                if !store.searchText.isEmpty {
+                    Button {
+                        store.searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+            .frame(maxWidth: 340)
+
+            Spacer()
+
+            Picker("Refresh", selection: $store.refreshInterval) {
+                ForEach(RefreshInterval.allCases) { rate in
+                    Text(rate.label).tag(rate)
+                }
+            }
+            .labelsHidden()
+            .frame(width: 120)
+
+            Button {
+                store.isPaused.toggle()
+            } label: {
+                Label(store.isPaused ? "Resume" : "Pause", systemImage: store.isPaused ? "play.fill" : "pause.fill")
+            }
+            .buttonStyle(.bordered)
+            .tint(store.isPaused ? PulseTheme.powerAmber : nil)
+            .controlSize(.small)
+            .keyboardShortcut("p", modifiers: .command)
+
+            Button {
+                store.isAlwaysOnTop.toggle()
+            } label: {
+                Image(systemName: store.isAlwaysOnTop ? "pin.fill" : "pin")
+            }
+            .buttonStyle(.bordered)
+            .tint(store.isAlwaysOnTop ? PulseTheme.pCoreBlue : nil)
+            .controlSize(.small)
+            .help("Always on Top (⌘⇧T)")
+            .keyboardShortcut("t", modifiers: [.command, .shift])
+
+            Button {
+                store.isCompactMode.toggle()
+            } label: {
+                Image(systemName: "rectangle.compress.vertical")
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .help("Compact Mode (⌘M)")
+            .keyboardShortcut("m", modifiers: .command)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+        .background(Color.primary.opacity(0.02))
+    }
+
+    @ViewBuilder
+    private var activeTabContent: some View {
+        switch store.selectedTab {
+        case .performance:
+            PerformanceDashboardView(store: store)
+        case .apps:
+            RunningAppsView(store: store)
+        case .processes:
+            ProcessesHeatmapView(store: store)
+        case .startup:
+            StartupAppsView(store: store)
+        case .users:
+            UsersSummaryView(store: store)
+        case .details:
+            DetailsTableView(store: store)
+        case .services:
+            ServicesView(store: store)
+        }
+    }
+}
+
+private struct SidebarItemButton: View {
+    let tab: SidebarTab
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 9) {
+                Image(systemName: tab.systemImage)
+                    .font(.system(size: 13.5, weight: .medium))
+                    .frame(width: 18)
+                Text(tab.rawValue)
+                    .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                Spacer()
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(isSelected ? PulseTheme.pCoreBlue.opacity(0.22) : Color.clear)
+            )
+            .foregroundStyle(isSelected ? PulseTheme.pCoreBlue : .primary)
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 8)
+    }
+}
+
+private struct WindowLevelSetter: NSViewRepresentable {
+    let isFloating: Bool
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async {
+            view.window?.level = isFloating ? .floating : .normal
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        DispatchQueue.main.async {
+            nsView.window?.level = isFloating ? .floating : .normal
+        }
+    }
+}
