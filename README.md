@@ -19,13 +19,30 @@ PulseTask is distributed exclusively via **[GitHub Releases](https://github.com/
 ### Option 1: Homebrew (Recommended)
 
 ```bash
+# Add tap and install
 brew tap dennis1979/pulsetask https://github.com/dennis1979/PulseTask-OSX.git
 brew install --cask --no-quarantine dennis1979/pulsetask/pulsetask
 ```
 
-To upgrade later:
+Other useful Homebrew commands:
 ```bash
+# Upgrade to the latest release
 brew upgrade --cask --no-quarantine dennis1979/pulsetask/pulsetask
+
+# Check installed version & cask details
+brew info --cask dennis1979/pulsetask/pulsetask
+
+# Force reinstall
+brew reinstall --cask --no-quarantine dennis1979/pulsetask/pulsetask
+
+# Uninstall (keep preferences)
+brew uninstall --cask dennis1979/pulsetask/pulsetask
+
+# Uninstall completely (remove preferences & widget data)
+brew uninstall --cask --zap dennis1979/pulsetask/pulsetask
+
+# Remove the tap
+brew untap dennis1979/pulsetask
 ```
 
 ### Option 2: Direct Download (GitHub Releases)

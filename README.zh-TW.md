@@ -19,13 +19,30 @@
 ### 方式一：透過 Homebrew 安裝（推薦）
 
 ```bash
+# 訂閱 Tap 並安裝
 brew tap dennis1979/pulsetask https://github.com/dennis1979/PulseTask-OSX.git
 brew install --cask --no-quarantine dennis1979/pulsetask/pulsetask
 ```
 
-日後更新：
+其他常用 Homebrew 管理指令：
 ```bash
+# 升級至最新版本
 brew upgrade --cask --no-quarantine dennis1979/pulsetask/pulsetask
+
+# 查看目前版本與 Cask 詳細資訊
+brew info --cask dennis1979/pulsetask/pulsetask
+
+# 強制重新下載並覆蓋安裝
+brew reinstall --cask --no-quarantine dennis1979/pulsetask/pulsetask
+
+# 移除應用程式（保留個人偏好設定）
+brew uninstall --cask dennis1979/pulsetask/pulsetask
+
+# 徹底移除（連同偏好設定與 Widget 資料一併清除）
+brew uninstall --cask --zap dennis1979/pulsetask/pulsetask
+
+# 取消訂閱此 Tap 倉庫
+brew untap dennis1979/pulsetask
 ```
 
 ### 方式二：手動下載（GitHub Releases）
