@@ -1177,6 +1177,34 @@
         }
       }
     },
+    "Compact Apps Mode": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact Apps Mode"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精簡應用程式模式"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精简应用模式"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパクトアプリモード"
+          }
+        }
+      }
+    },
     "Compact Floating Mode": {
       "localizations": {
         "en": {
@@ -1793,6 +1821,34 @@
         }
       }
     },
+    "Double-click chart to switch to Floating Monitor Mode": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-click chart to switch to Floating Monitor Mode"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點兩下圖表切換為效能懸浮模式"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双击图表切换为性能悬浮模式"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グラフをダブルクリックしてフローティングモードに切替"
+          }
+        }
+      }
+    },
     "Download": {
       "localizations": {
         "en": {
@@ -2153,6 +2209,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "やや高温"
+          }
+        }
+      }
+    },
+    "Floating Monitor Mode": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Floating Monitor Mode"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "效能懸浮模式"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "性能悬浮模式"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フローティングモニターモード"
+          }
+        }
+      }
+    },
+    "Floating Monitor Mode (⌘M)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Floating Monitor Mode (⌘M)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "效能懸浮模式 (⌘M)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "性能悬浮模式 (⌘M)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フローティングモニターモード (⌘M)"
           }
         }
       }
@@ -4617,6 +4729,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "サービス (launchd) (%d)"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
           }
         }
       }

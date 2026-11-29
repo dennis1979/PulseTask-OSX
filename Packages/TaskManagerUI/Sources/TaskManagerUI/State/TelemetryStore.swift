@@ -27,6 +27,14 @@ public enum SidebarTab: String, Identifiable, CaseIterable, Sendable {
     }
 }
 
+public enum WindowDisplayMode: String, CaseIterable, Identifiable, Sendable {
+    case full = "Full Mode"
+    case floatingMonitor = "Floating Monitor Mode"
+    case compactApps = "Compact Apps Mode"
+
+    public var id: String { rawValue }
+}
+
 public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
     case dark = "Dark"
     case light = "Light"
@@ -98,9 +106,14 @@ public final class TelemetryStore {
     public var refreshInterval: RefreshInterval = .normal
     public var isPaused: Bool = false
     public var isAlwaysOnTop: Bool = false
-    public var isCompactMode: Bool = false
+    public var displayMode: WindowDisplayMode = .full
     public var searchText: String = ""
     public var lastErrorMessage: String?
+
+    public var isCompactMode: Bool {
+        get { displayMode != .full }
+        set { displayMode = newValue ? .floatingMonitor : .full }
+    }
 
     // Preferences
     public var appearanceMode: AppearanceMode = .dark
@@ -124,13 +137,33 @@ public final class TelemetryStore {
 
     public func switchToTab(_ tab: SidebarTab) {
         guard availableTabs.contains(tab) else { return }
-        isCompactMode = false
+        displayMode = .full
         selectedTab = tab
     }
 
-    public func toggleCompactFloatingMode() {
-        isCompactMode.toggle()
-        if isCompactMode {
+    public func restoreFullMode() {
+        displayMode = .full
+    }
+
+    public func enterFloatingMonitorMode() {
+        displayMode = .floatingMonitor
+        isAlwaysOnTop = true
+    }
+
+    public func toggleFloatingMonitorMode() {
+        if displayMode == .floatingMonitor {
+            displayMode = .full
+        } else {
+            displayMode = .floatingMonitor
+            isAlwaysOnTop = true
+        }
+    }
+
+    public func toggleCompactAppsMode() {
+        if displayMode == .compactApps {
+            displayMode = .full
+        } else {
+            displayMode = .compactApps
             isAlwaysOnTop = true
         }
     }

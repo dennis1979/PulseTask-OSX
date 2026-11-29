@@ -1,13 +1,20 @@
 import AppleSiliconTelemetry
 import SwiftUI
 
-/// Menu Bar frosted-glass popover matching the companion mode design.
+/// Frosted-glass live telemetry card used both in Menu Bar Popover and Floating Monitor window mode.
 public struct MenuBarPopoverView: View {
     @Bindable var store: TelemetryStore
+    @Environment(\.openSettings) private var openSettings
+    public let isFloatingWindowMode: Bool
     public let onOpenMainWindow: () -> Void
 
-    public init(store: TelemetryStore, onOpenMainWindow: @escaping () -> Void) {
+    public init(
+        store: TelemetryStore,
+        isFloatingWindowMode: Bool = false,
+        onOpenMainWindow: @escaping () -> Void
+    ) {
         self.store = store
+        self.isFloatingWindowMode = isFloatingWindowMode
         self.onOpenMainWindow = onOpenMainWindow
     }
 
@@ -52,6 +59,12 @@ public struct MenuBarPopoverView: View {
             }
             .padding(11)
             .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) {
+                if isFloatingWindowMode {
+                    onOpenMainWindow()
+                }
+            }
 
             // Unified Memory Card
             VStack(alignment: .leading, spacing: 6) {
@@ -79,6 +92,12 @@ public struct MenuBarPopoverView: View {
             }
             .padding(11)
             .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) {
+                if isFloatingWindowMode {
+                    onOpenMainWindow()
+                }
+            }
 
             // GPU + SSD + Network row
             HStack(spacing: 10) {
@@ -122,6 +141,12 @@ public struct MenuBarPopoverView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
             }
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) {
+                if isFloatingWindowMode {
+                    onOpenMainWindow()
+                }
+            }
 
             HStack(spacing: 8) {
                 Button(action: onOpenMainWindow) {
@@ -132,16 +157,19 @@ public struct MenuBarPopoverView: View {
                 .controlSize(.regular)
 
                 Button {
-                    NSApplication.shared.terminate(nil)
+                    NSApplication.shared.activate(ignoringOtherApps: true)
+                    openSettings()
                 } label: {
-                    Image(systemName: "power")
+                    Image(systemName: "gearshape")
                 }
                 .buttonStyle(.bordered)
-                .help(store.t("Quit PulseTask"))
+                .help(store.t("Settings"))
             }
         }
         .padding(14)
-        .frame(width: 318)
+        .frame(width: isFloatingWindowMode ? nil : 318)
+        .frame(minWidth: 318)
+        .background(isFloatingWindowMode ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.clear))
     }
 }
 
@@ -176,7 +204,7 @@ public struct CompactModeView: View {
                 .help(store.t("Always on Top"))
 
                 Button {
-                    store.isCompactMode = false
+                    store.restoreFullMode()
                 } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                 }

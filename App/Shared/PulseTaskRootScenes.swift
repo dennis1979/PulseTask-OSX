@@ -105,7 +105,8 @@ public struct PulseTaskRootScenes: Scene {
         // (`MenuBarLabelView` and `MenuBarPopoverView`) so 1Hz telemetry updates
         // NEVER invalidate `PulseTaskRootScenes.body` or auto-dismiss open menus/popovers.
         MenuBarExtra(isInserted: $store.isMenuBarMonitorEnabled) {
-            MenuBarPopoverView(store: store) {
+            MenuBarPopoverView(store: store, isFloatingWindowMode: false) {
+                store.restoreFullMode()
                 NSApplication.shared.activate(ignoringOtherApps: true)
                 openWindow(id: "main")
             }
@@ -209,16 +210,30 @@ private struct PulseTaskCommands: Commands {
 
             Divider()
 
-            Toggle(store.t("Compact Floating Mode"), isOn: Binding(
-                get: { store.isCompactMode },
+            Toggle(store.t("Floating Monitor Mode"), isOn: Binding(
+                get: { store.displayMode == .floatingMonitor },
                 set: { enabled in
-                    store.isCompactMode = enabled
                     if enabled {
-                        store.isAlwaysOnTop = true
+                        store.enterFloatingMonitorMode()
+                    } else {
+                        store.restoreFullMode()
                     }
                 }
             ))
             .keyboardShortcut("m", modifiers: .command)
+
+            Toggle(store.t("Compact Apps Mode"), isOn: Binding(
+                get: { store.displayMode == .compactApps },
+                set: { enabled in
+                    if enabled {
+                        store.displayMode = .compactApps
+                        store.isAlwaysOnTop = true
+                    } else {
+                        store.restoreFullMode()
+                    }
+                }
+            ))
+            .keyboardShortcut("m", modifiers: [.command, .option])
 
             Toggle(store.t("Always on Top"), isOn: $store.isAlwaysOnTop)
                 .keyboardShortcut("t", modifiers: [.command, .shift])

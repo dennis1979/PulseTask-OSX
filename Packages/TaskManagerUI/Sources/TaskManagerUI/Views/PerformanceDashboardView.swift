@@ -167,6 +167,9 @@ public struct PerformanceDashboardView: View {
                     ]
                 )
                 .frame(height: 270)
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2) { store.enterFloatingMonitorMode() }
+                .help(store.t("Double-click chart to switch to Floating Monitor Mode"))
 
             case .peClusters:
                 LiveAreaChart(
@@ -184,6 +187,9 @@ public struct PerformanceDashboardView: View {
                     ]
                 )
                 .frame(height: 270)
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2) { store.enterFloatingMonitorMode() }
+                .help(store.t("Double-click chart to switch to Floating Monitor Mode"))
 
             case .allCores:
                 let columns = [GridItem(.adaptive(minimum: 130, maximum: 180), spacing: 10)]
@@ -219,6 +225,9 @@ public struct PerformanceDashboardView: View {
                         )
                     }
                 }
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2) { store.enterFloatingMonitorMode() }
+                .help(store.t("Double-click chart to switch to Floating Monitor Mode"))
             }
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
@@ -290,6 +299,9 @@ public struct PerformanceDashboardView: View {
                 ]
             )
             .frame(height: 240)
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) { store.enterFloatingMonitorMode() }
+            .help(store.t("Double-click chart to switch to Floating Monitor Mode"))
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(store.t("Memory Composition"))
@@ -360,6 +372,9 @@ public struct PerformanceDashboardView: View {
                 ]
             )
             .frame(height: 260)
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) { store.enterFloatingMonitorMode() }
+            .help(store.t("Double-click chart to switch to Floating Monitor Mode"))
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
                 StatCell(title: store.t("Device Util"), value: String(format: "%.0f%%", gpu.deviceUtilizationPercent), accent: PulseTheme.gpuPurple)
@@ -404,6 +419,9 @@ public struct PerformanceDashboardView: View {
                 yAxisFormatter: { TelemetryFormatters.bytesPerSecond($0) }
             )
             .frame(height: 240)
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) { store.enterFloatingMonitorMode() }
+            .help(store.t("Double-click chart to switch to Floating Monitor Mode"))
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
                 StatCell(title: store.t("Read Speed"), value: TelemetryFormatters.bytesPerSecond(disk.readBytesPerSec), accent: PulseTheme.diskGreen)
@@ -472,6 +490,9 @@ public struct PerformanceDashboardView: View {
                 yAxisFormatter: { TelemetryFormatters.bitsPerSecond($0) }
             )
             .frame(height: 240)
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) { store.enterFloatingMonitorMode() }
+            .help(store.t("Double-click chart to switch to Floating Monitor Mode"))
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(store.t("Interfaces"))

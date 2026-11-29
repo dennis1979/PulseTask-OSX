@@ -10,13 +10,18 @@ public struct MainWindowView: View {
 
     public var body: some View {
         Group {
-            if store.isCompactMode {
-                CompactModeView(store: store)
-            } else {
+            switch store.displayMode {
+            case .full:
                 fullWindowLayout
+            case .floatingMonitor:
+                MenuBarPopoverView(store: store, isFloatingWindowMode: true) {
+                    store.restoreFullMode()
+                }
+            case .compactApps:
+                CompactModeView(store: store)
             }
         }
-        .background(WindowLevelSetter(isFloating: store.isAlwaysOnTop))
+        .background(WindowLevelSetter(isFloating: store.isAlwaysOnTop, displayMode: store.displayMode))
         .sheet(item: $store.inspectedProcess) { node in
             ProcessInspectorSheet(store: store, node: node)
         }
@@ -137,13 +142,13 @@ public struct MainWindowView: View {
             .keyboardShortcut("t", modifiers: [.command, .shift])
 
             Button {
-                store.toggleCompactFloatingMode()
+                store.toggleFloatingMonitorMode()
             } label: {
                 Image(systemName: "rectangle.compress.vertical")
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
-            .help(store.t("Compact Mode (⌘M)"))
+            .help(store.t("Floating Monitor Mode (⌘M)"))
             .keyboardShortcut("m", modifiers: .command)
         }
         .padding(.horizontal, 14)
@@ -204,19 +209,30 @@ private struct SidebarItemButton: View {
 
 private struct WindowLevelSetter: NSViewRepresentable {
     let isFloating: Bool
+    let displayMode: WindowDisplayMode
+
+    final class Coordinator {
+        var lastDisplayMode: WindowDisplayMode?
+        var savedFullFrame: NSRect?
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
 
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
-        applyWindowBehavior(to: view)
+        applyWindowBehavior(to: view, coordinator: context.coordinator)
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
-        applyWindowBehavior(to: nsView)
+        applyWindowBehavior(to: nsView, coordinator: context.coordinator)
     }
 
-    private func applyWindowBehavior(to view: NSView) {
-        let target: NSWindow.Level = isFloating ? .floating : .normal
+    private func applyWindowBehavior(to view: NSView, coordinator: Coordinator) {
+        let targetLevel: NSWindow.Level = isFloating ? .floating : .normal
+        let targetMode = displayMode
         DispatchQueue.main.async {
             guard let window = view.window else { return }
             if window.tabbingMode != .disallowed {
@@ -229,8 +245,38 @@ private struct WindowLevelSetter: NSViewRepresentable {
                 behavior.insert(.fullScreenNone)
                 window.collectionBehavior = behavior
             }
-            if window.level != target {
-                window.level = target
+            if window.level != targetLevel {
+                window.level = targetLevel
+            }
+
+            guard coordinator.lastDisplayMode != targetMode else { return }
+            let previousMode = coordinator.lastDisplayMode
+            coordinator.lastDisplayMode = targetMode
+
+            if previousMode == .full || previousMode == nil, targetMode != .full {
+                coordinator.savedFullFrame = window.frame
+            }
+
+            switch targetMode {
+            case .floatingMonitor:
+                let current = window.frame
+                let targetSize = NSSize(width: 336, height: 376)
+                let newOrigin = NSPoint(x: current.maxX - targetSize.width, y: current.maxY - targetSize.height)
+                window.setFrame(NSRect(origin: newOrigin, size: targetSize), display: true, animate: true)
+            case .compactApps:
+                let current = window.frame
+                let targetSize = NSSize(width: 420, height: 360)
+                let newOrigin = NSPoint(x: current.maxX - targetSize.width, y: current.maxY - targetSize.height)
+                window.setFrame(NSRect(origin: newOrigin, size: targetSize), display: true, animate: true)
+            case .full:
+                if let saved = coordinator.savedFullFrame {
+                    window.setFrame(saved, display: true, animate: true)
+                } else if previousMode != nil {
+                    let current = window.frame
+                    let targetSize = NSSize(width: 1120, height: 700)
+                    let newOrigin = NSPoint(x: max(20, current.maxX - targetSize.width), y: max(40, current.maxY - targetSize.height))
+                    window.setFrame(NSRect(origin: newOrigin, size: targetSize), display: true, animate: true)
+                }
             }
         }
     }
