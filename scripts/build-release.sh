@@ -13,6 +13,10 @@ BUILD_NUMBER="${2:-1}"
 OUT_DIR="${OUT_DIR:-${ROOT_DIR}/dist}"
 DERIVED_DATA="${DERIVED_DATA:-${ROOT_DIR}/build/DerivedData}"
 SIGN_IDENTITY="${CODE_SIGN_IDENTITY:--}"
+TEAM_ID="${APPLE_TEAM_ID:-}"
+if [[ -z "${TEAM_ID}" && "${SIGN_IDENTITY}" =~ \(([A-Z0-9]{10})\)$ ]]; then
+  TEAM_ID="${BASH_REMATCH[1]}"
+fi
 
 APP_NAME="PulseTask"
 APP_BUNDLE="${DERIVED_DATA}/Build/Products/Release/${APP_NAME}.app"
@@ -43,9 +47,14 @@ if [[ "${SIGN_IDENTITY}" == "-" ]]; then
 else
   XCODEBUILD_ARGS+=(
     CODE_SIGN_STYLE=Manual
+    CODE_SIGNING_REQUIRED=YES
+    CODE_SIGNING_ALLOWED=YES
     ENABLE_HARDENED_RUNTIME=YES
     OTHER_CODE_SIGN_FLAGS="--timestamp"
   )
+  if [[ -n "${TEAM_ID}" ]]; then
+    XCODEBUILD_ARGS+=(DEVELOPMENT_TEAM="${TEAM_ID}")
+  fi
 fi
 
 xcodebuild "${XCODEBUILD_ARGS[@]}" clean build
@@ -55,9 +64,10 @@ if [[ ! -d "${APP_BUNDLE}" ]]; then
   exit 1
 fi
 
-echo "==> Packaging ${ZIP_NAME}..."
+echo "==> Verifying code signature on ${APP_NAME}.app..."
+codesign --verify --deep --strict --verbose=2 "${APP_BUNDLE}"
+
 rm -f "${OUT_DIR}/${ZIP_NAME}" "${OUT_DIR}/${DMG_NAME}" "${OUT_DIR}/SHA256SUMS.txt"
-ditto -c -k --sequesterRsrc --keepParent "${APP_BUNDLE}" "${OUT_DIR}/${ZIP_NAME}"
 
 echo "==> Packaging ${DMG_NAME}..."
 STAGING_DIR="$(mktemp -d)"
@@ -75,18 +85,41 @@ hdiutil create \
 if [[ "${SIGN_IDENTITY}" != "-" ]]; then
   echo "==> Signing ${DMG_NAME}..."
   codesign --force --sign "${SIGN_IDENTITY}" --timestamp "${OUT_DIR}/${DMG_NAME}"
+  codesign --verify --verbose=2 "${OUT_DIR}/${DMG_NAME}"
 fi
 
-# Optional Apple Notarization if credentials are provided in environment
-if [[ -n "${APPLE_ID:-}" && -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" && -n "${APPLE_TEAM_ID:-}" && "${SIGN_IDENTITY}" != "-" ]]; then
-  echo "==> Submitting ${DMG_NAME} for Apple notarization..."
-  xcrun notarytool submit "${OUT_DIR}/${DMG_NAME}" \
-    --apple-id "${APPLE_ID}" \
-    --password "${APPLE_APP_SPECIFIC_PASSWORD}" \
-    --team-id "${APPLE_TEAM_ID}" \
-    --wait
-  xcrun stapler staple "${OUT_DIR}/${DMG_NAME}"
+# Optional Apple Notarization if credentials are provided in environment.
+# Notarizing the DMG also notarizes the embedded PulseTask.app and PulseTaskWidgets.appex,
+# allowing us to staple both the DMG and the .app bundle before creating the ZIP archive.
+NOTARIZED=false
+if [[ "${SIGN_IDENTITY}" != "-" ]]; then
+  if [[ -n "${NOTARY_KEYCHAIN_PROFILE:-}" ]]; then
+    echo "==> Submitting ${DMG_NAME} for Apple notarization (keychain profile: ${NOTARY_KEYCHAIN_PROFILE})..."
+    xcrun notarytool submit "${OUT_DIR}/${DMG_NAME}" \
+      --keychain-profile "${NOTARY_KEYCHAIN_PROFILE}" \
+      --wait
+    NOTARIZED=true
+  elif [[ -n "${APPLE_ID:-}" && -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" && -n "${TEAM_ID}" ]]; then
+    echo "==> Submitting ${DMG_NAME} for Apple notarization (Team ID: ${TEAM_ID})..."
+    xcrun notarytool submit "${OUT_DIR}/${DMG_NAME}" \
+      --apple-id "${APPLE_ID}" \
+      --password "${APPLE_APP_SPECIFIC_PASSWORD}" \
+      --team-id "${TEAM_ID}" \
+      --wait
+    NOTARIZED=true
+  fi
 fi
+
+if [[ "${NOTARIZED}" == "true" ]]; then
+  echo "==> Stapling notarization tickets to ${DMG_NAME} and ${APP_NAME}.app..."
+  xcrun stapler staple "${OUT_DIR}/${DMG_NAME}"
+  xcrun stapler validate "${OUT_DIR}/${DMG_NAME}"
+  xcrun stapler staple "${APP_BUNDLE}"
+  xcrun stapler validate "${APP_BUNDLE}"
+fi
+
+echo "==> Packaging ${ZIP_NAME}..."
+ditto -c -k --sequesterRsrc --keepParent "${APP_BUNDLE}" "${OUT_DIR}/${ZIP_NAME}"
 
 echo "==> Generating SHA256SUMS.txt..."
 (
