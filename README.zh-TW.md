@@ -46,7 +46,7 @@
 ### 專案目錄結構
 
 ```text
-osx-task-manager/
+PulseTask-OSX/
 ├── project.yml                         # XcodeGen 專案定義（arm64, macOS 15+, Swift 6）
 ├── PulseTask.xcodeproj/                # 含 MAS、Direct 與 WidgetKit Targets 的 Xcode 專案
 ├── App/
@@ -78,8 +78,8 @@ osx-task-manager/
 ### 複製專案並以 Xcode 開啟
 
 ```bash
-git clone git@github.com:dennis1979/osx-task-manager.git
-cd osx-task-manager
+git clone git@github.com:dennis1979/PulseTask-OSX.git
+cd PulseTask-OSX
 open PulseTask.xcodeproj
 ```
 

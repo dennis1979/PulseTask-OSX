@@ -46,7 +46,7 @@ Because Mac App Store apps must enable **App Sandbox**—which restricts cross-p
 ### Project Structure
 
 ```text
-osx-task-manager/
+PulseTask-OSX/
 ├── project.yml                         # XcodeGen specification (arm64, macOS 15+, Swift 6)
 ├── PulseTask.xcodeproj/                # Generated Xcode project with MAS, Direct & Widget targets
 ├── App/
@@ -78,8 +78,8 @@ osx-task-manager/
 ### Clone & Open in Xcode
 
 ```bash
-git clone git@github.com:dennis1979/osx-task-manager.git
-cd osx-task-manager
+git clone git@github.com:dennis1979/PulseTask-OSX.git
+cd PulseTask-OSX
 open PulseTask.xcodeproj
 ```
 
