@@ -13,6 +13,29 @@
 
 本软件统一通过 **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** 开源发行，开箱即提供不受沙盒限制的完整进程热力图、结束任务与系统服务管理功能。
 
+<p align="center">
+  <img src="Docs/screenshots/performance-dashboard.png" alt="PulseTask Apple Silicon 性能仪表板" width="100%">
+</p>
+
+---
+
+## 界面预览
+
+<table>
+  <tr>
+    <td align="center" width="54%">
+      <img src="Docs/screenshots/processes-heatmap.png" alt="PulseTask 进程热力图">
+      <br>
+      <sub><b>进程热力图</b> — 应用／后台分组、Apple 与 Rosetta 标识、CPU／内存／磁盘热力图</sub>
+    </td>
+    <td align="center" width="46%">
+      <img src="Docs/screenshots/floating-and-compact.png" alt="PulseTask 菜单栏实时监控与悬浮／精简模式">
+      <br>
+      <sub><b>菜单栏与伴随模式</b> — 菜单栏实时指标、性能悬浮模式（<code>⌘M</code>）、精简应用模式（<code>⌘⌥M</code>）</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## 下载与安装

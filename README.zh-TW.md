@@ -13,6 +13,29 @@
 
 本軟體統一透過 **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** 免費開源發行，讓每位使用者開箱即享有不受沙盒限制的完整處理程序熱力圖、結束工作與系統服務管理功能。
 
+<p align="center">
+  <img src="Docs/screenshots/performance-dashboard.png" alt="PulseTask Apple Silicon 效能儀表板" width="100%">
+</p>
+
+---
+
+## 介面預覽
+
+<table>
+  <tr>
+    <td align="center" width="54%">
+      <img src="Docs/screenshots/processes-heatmap.png" alt="PulseTask 處理程序熱力圖">
+      <br>
+      <sub><b>處理程序熱力圖</b> — 應用程式／背景分組、Apple 與 Rosetta 標示、CPU／記憶體／磁碟熱力圖</sub>
+    </td>
+    <td align="center" width="46%">
+      <img src="Docs/screenshots/floating-and-compact.png" alt="PulseTask 選單列即時監控與懸浮／精簡模式">
+      <br>
+      <sub><b>選單列與伴隨模式</b> — 選單列即時指標、效能懸浮模式（<code>⌘M</code>）、精簡應用程式模式（<code>⌘⌥M</code>）</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## 下載與安裝

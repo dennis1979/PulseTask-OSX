@@ -13,6 +13,29 @@
 
 配布は **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** のみで行っており、サンドボックス制限のないフル機能のプロセスヒートマップ・タスク終了・サービス管理をそのまま利用できます。
 
+<p align="center">
+  <img src="Docs/screenshots/performance-dashboard.png" alt="PulseTask Apple Silicon パフォーマンスダッシュボード" width="100%">
+</p>
+
+---
+
+## スクリーンショット
+
+<table>
+  <tr>
+    <td align="center" width="54%">
+      <img src="Docs/screenshots/processes-heatmap.png" alt="PulseTask プロセスヒートマップ">
+      <br>
+      <sub><b>プロセスヒートマップ</b> — アプリ／バックグラウンド分類、Apple・Rosetta バッジ、CPU・メモリ・ディスクのヒートマップ</sub>
+    </td>
+    <td align="center" width="46%">
+      <img src="Docs/screenshots/floating-and-compact.png" alt="PulseTask メニューバー・フローティング・コンパクトモード">
+      <br>
+      <sub><b>メニューバー＆コンパニオンモード</b> — メニューバー常駐監視、フローティングモニター（<code>⌘M</code>）、コンパクトアプリ（<code>⌘⌥M</code>）</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## ダウンロードとインストール

@@ -13,6 +13,29 @@ English | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [�
 
 PulseTask is distributed exclusively via **[GitHub Releases](https://github.com/dennis1979/PulseTask-OSX/releases)** so every user gets the full, unrestricted process monitoring, heatmap, and system control experience out of the box.
 
+<p align="center">
+  <img src="Docs/screenshots/performance-dashboard.png" alt="PulseTask Apple Silicon Performance Dashboard" width="100%">
+</p>
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="54%">
+      <img src="Docs/screenshots/processes-heatmap.png" alt="PulseTask Windows-style Processes Heatmap">
+      <br>
+      <sub><b>Processes Heatmap</b> — Apps / Background grouping, Apple &amp; Rosetta badges, CPU / Memory / Disk heatmaps</sub>
+    </td>
+    <td align="center" width="46%">
+      <img src="Docs/screenshots/floating-and-compact.png" alt="PulseTask Floating Monitor, Compact Apps & Menu Bar">
+      <br>
+      <sub><b>Menu Bar &amp; Companion Modes</b> — Live Menu Bar telemetry, Floating Monitor Mode (<code>⌘M</code>), Compact Apps Mode (<code>⌘⌥M</code>)</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## Download & Install
