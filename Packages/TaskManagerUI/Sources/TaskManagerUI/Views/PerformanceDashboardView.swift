@@ -89,7 +89,7 @@ public struct PerformanceDashboardView: View {
                 }
                 .padding(12)
             }
-            .frame(width: 248)
+            .frame(width: 268)
             .background(Color.primary.opacity(0.02))
 
             Divider()

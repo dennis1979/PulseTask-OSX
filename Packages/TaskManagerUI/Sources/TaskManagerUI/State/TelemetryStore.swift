@@ -325,6 +325,19 @@ public final class TelemetryStore {
         pollingTask = nil
     }
 
+    /// Feeds a telemetry snapshot (and optional process snapshot) directly into the store
+    /// without starting background polling. Useful for SwiftUI Previews and automated UI rendering.
+    public func ingestSnapshot(
+        _ newSnapshot: SystemTelemetrySnapshot,
+        processSnapshot newProcessSnapshot: ProcessSnapshot? = nil
+    ) {
+        self.snapshot = newSnapshot
+        recordHistories(newSnapshot)
+        if let newProcessSnapshot {
+            self.processSnapshot = newProcessSnapshot
+        }
+    }
+
     public func refreshOnce() async {
         let workspaceApps = WorkspaceAppCollector.collect()
         let newSnapshot = await engine.sample(runningApps: workspaceApps)
@@ -383,6 +396,10 @@ public final class TelemetryStore {
         } catch {
             lastErrorMessage = error.localizedDescription
         }
+    }
+
+    public func registerIcon(_ image: NSImage, forPath path: String) {
+        iconCache[path] = image
     }
 
     public func icon(forAppURL url: URL?, fallbackPath: String? = nil) -> NSImage {

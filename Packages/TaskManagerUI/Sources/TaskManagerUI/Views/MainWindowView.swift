@@ -3,9 +3,11 @@ import SwiftUI
 
 public struct MainWindowView: View {
     @Bindable var store: TelemetryStore
+    private let autoStart: Bool
 
-    public init(store: TelemetryStore) {
+    public init(store: TelemetryStore, autoStart: Bool = true) {
         self.store = store
+        self.autoStart = autoStart
     }
 
     public var body: some View {
@@ -27,7 +29,9 @@ public struct MainWindowView: View {
             ProcessInspectorSheet(store: store, node: node)
         }
         .onAppear {
-            store.start()
+            if autoStart {
+                store.start()
+            }
         }
     }
 
@@ -71,7 +75,7 @@ public struct MainWindowView: View {
                 .padding(.horizontal, 14)
                 .padding(.bottom, 12)
             }
-            .frame(width: 152)
+            .frame(width: 168)
             .background(.ultraThinMaterial)
 
             Divider()
