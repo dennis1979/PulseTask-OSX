@@ -7,25 +7,13 @@ public enum HardwareProfileCollector {
         let chipName = SysctlHelper.string(for: "machdep.cpu.brand_string") ?? "Apple Silicon"
         let perfLevels = Int(SysctlHelper.int32(for: "hw.nperflevels") ?? 1)
 
-        var pCores = 0
-        var eCores = 0
-        if perfLevels >= 2 {
-            // On Apple Silicon, perflevel0 is Performance and perflevel1 is Efficiency.
-            for level in 0..<perfLevels {
-                let name = SysctlHelper.string(for: "hw.perflevel\(level).name")?.lowercased() ?? ""
-                let count = Int(SysctlHelper.int32(for: "hw.perflevel\(level).physicalcpu") ?? 0)
-                if name.contains("performance") {
-                    pCores += count
-                } else if name.contains("efficiency") {
-                    eCores += count
-                }
-            }
+        let levelCounts = (0..<max(0, perfLevels)).map { level in
+            Int(SysctlHelper.int32(for: "hw.perflevel\(level).physicalcpu") ?? 0)
         }
+        let clusters = splitClusters(levelCoreCounts: levelCounts)
 
         let totalCores = Int(SysctlHelper.int32(for: "hw.logicalcpu") ?? Int32(ProcessInfo.processInfo.processorCount))
-        if pCores == 0 && eCores == 0 {
-            pCores = totalCores
-        }
+        let hasClusters = clusters.performance + clusters.efficiency > 0
 
         let totalMemory = SysctlHelper.uint64(for: "hw.memsize") ?? ProcessInfo.processInfo.physicalMemory
 
@@ -36,14 +24,21 @@ public enum HardwareProfileCollector {
 
         return AppleSiliconProfile(
             chipName: chipName,
-            performanceCoreCount: pCores,
-            efficiencyCoreCount: eCores,
+            performanceCoreCount: hasClusters ? clusters.performance : totalCores,
+            efficiencyCoreCount: clusters.efficiency,
             totalCoreCount: totalCores,
             totalMemoryBytes: totalMemory,
             gpuName: gpuName,
             gpuCoreCount: gpuCoreCount,
             gpuRecommendedMaxWorkingSetBytes: recommendedWorkingSet
         )
+    }
+
+    /// Splits core counts into the fast and slow cluster by performance level, where level 0 is always the fastest.
+    /// Level names are not reliable: M5 reports "Super" / "Efficiency" and M5 Pro / Max report "Super" / "Performance".
+    static func splitClusters(levelCoreCounts: [Int]) -> (performance: Int, efficiency: Int) {
+        guard levelCoreCounts.count >= 2 else { return (0, 0) }
+        return (levelCoreCounts[0], levelCoreCounts.dropFirst().reduce(0, +))
     }
 
     private static func queryIOKitGPUCoreCount() -> Int? {

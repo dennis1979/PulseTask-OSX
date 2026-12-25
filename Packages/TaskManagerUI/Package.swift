@@ -25,6 +25,10 @@ let package = Package(
                 .linkedFramework("AppKit"),
                 .linkedFramework("Carbon")
             ]
+        ),
+        .testTarget(
+            name: "TaskManagerUITests",
+            dependencies: ["TaskManagerUI"]
         )
     ]
 )

@@ -17,6 +17,28 @@ public struct ProcessesHeatmapView: View {
         case cpu = "CPU"
         case memory = "Memory"
         case disk = "Disk"
+
+        /// Strict ordering for the current column. Ties fall back to the PID so that idle rows keep their place.
+        func precedes(_ lhs: ProcessNode, _ rhs: ProcessNode, ascending: Bool) -> Bool {
+            let result: ComparisonResult
+            switch self {
+            case .name:
+                result = lhs.name.localizedCaseInsensitiveCompare(rhs.name)
+            case .cpu:
+                result = Self.compare(lhs.cpuPercent, rhs.cpuPercent)
+            case .memory:
+                result = Self.compare(lhs.memoryBytes, rhs.memoryBytes)
+            case .disk:
+                result = Self.compare(lhs.totalDiskBytesPerSec, rhs.totalDiskBytesPerSec)
+            }
+            guard result != .orderedSame else { return lhs.pid < rhs.pid }
+            return result == (ascending ? .orderedAscending : .orderedDescending)
+        }
+
+        private static func compare<Value: Comparable>(_ lhs: Value, _ rhs: Value) -> ComparisonResult {
+            if lhs < rhs { return .orderedAscending }
+            return lhs > rhs ? .orderedDescending : .orderedSame
+        }
     }
 
     public init(store: TelemetryStore) {
@@ -207,19 +229,19 @@ public struct ProcessesHeatmapView: View {
             ArchitectureBadge(architecture: node.architecture)
                 .frame(width: 72, alignment: .center)
 
-            Text(String(format: "%.1f%%", node.cpuPercent))
+            Text(node.isRestricted ? "—" : String(format: "%.1f%%", node.cpuPercent))
                 .font(.system(size: 12).monospacedDigit())
                 .frame(width: 84, height: 28, alignment: .trailing)
                 .padding(.trailing, 8)
                 .background(PulseTheme.cpuHeatmap(percent: node.cpuPercent))
 
-            Text(TelemetryFormatters.bytes(node.memoryBytes))
+            Text(node.isRestricted ? "—" : TelemetryFormatters.bytes(node.memoryBytes))
                 .font(.system(size: 12).monospacedDigit())
                 .frame(width: 96, height: 28, alignment: .trailing)
                 .padding(.trailing, 8)
                 .background(PulseTheme.memoryHeatmap(bytes: node.memoryBytes, totalBytes: store.hardwareProfile.totalMemoryBytes))
 
-            Text(TelemetryFormatters.bytesPerSecond(node.totalDiskBytesPerSec))
+            Text(node.isRestricted ? "—" : TelemetryFormatters.bytesPerSecond(node.totalDiskBytesPerSec))
                 .font(.system(size: 12).monospacedDigit())
                 .frame(width: 96, height: 28, alignment: .trailing)
                 .padding(.trailing, 12)
@@ -245,6 +267,8 @@ public struct ProcessesHeatmapView: View {
             Button(store.t("Suspend (SIGSTOP)")) {
                 Task { await store.performProcessAction(.suspend, pid: node.pid) }
             }
+            // Suspending PulseTask itself would leave no way to resume it from here.
+            .disabled(node.pid == ProcessInfo.processInfo.processIdentifier)
             Button(store.t("Resume (SIGCONT)")) {
                 Task { await store.performProcessAction(.resume, pid: node.pid) }
             }
@@ -278,19 +302,6 @@ public struct ProcessesHeatmapView: View {
             }
         }
 
-        return filtered.sorted { lhs, rhs in
-            let ordered: Bool
-            switch sortColumn {
-            case .name:
-                ordered = lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
-            case .cpu:
-                ordered = lhs.cpuPercent < rhs.cpuPercent
-            case .memory:
-                ordered = lhs.memoryBytes < rhs.memoryBytes
-            case .disk:
-                ordered = lhs.totalDiskBytesPerSec < rhs.totalDiskBytesPerSec
-            }
-            return sortAscending ? ordered : !ordered
-        }
+        return filtered.sorted { sortColumn.precedes($0, $1, ascending: sortAscending) }
     }
 }

@@ -159,33 +159,20 @@ public enum ShortcutConflictChecker {
             return false
         }
 
-        let targetCocoaFlags = carbonToNSEventModifierMask(shortcut.carbonModifiers)
-        let significantMask: UInt = (
-            NSEvent.ModifierFlags.control.rawValue |
-            NSEvent.ModifierFlags.option.rawValue |
-            NSEvent.ModifierFlags.shift.rawValue |
-            NSEvent.ModifierFlags.command.rawValue
-        )
-
-        for entry in hotKeys {
+        return hotKeys.contains { entry in
             guard let enabled = entry[kHISymbolicHotKeyEnabled] as? Bool, enabled,
                   let keyCode = entry[kHISymbolicHotKeyCode] as? Int,
-                  let modifiers = entry[kHISymbolicHotKeyModifiers] as? UInt else {
-                continue
+                  let modifiers = entry[kHISymbolicHotKeyModifiers] as? Int else {
+                return false
             }
-            if UInt32(keyCode) == shortcut.keyCode && (modifiers & significantMask) == (targetCocoaFlags & significantMask) {
-                return true
-            }
+            return matches(shortcut, symbolicKeyCode: keyCode, symbolicModifiers: modifiers)
         }
-        return false
     }
 
-    private static func carbonToNSEventModifierMask(_ carbon: UInt32) -> UInt {
-        var flags: NSEvent.ModifierFlags = []
-        if (carbon & UInt32(controlKey)) != 0 { flags.insert(.control) }
-        if (carbon & UInt32(optionKey)) != 0 { flags.insert(.option) }
-        if (carbon & UInt32(shiftKey)) != 0 { flags.insert(.shift) }
-        if (carbon & UInt32(cmdKey)) != 0 { flags.insert(.command) }
-        return flags.rawValue
+    /// `CopySymbolicHotKeys` reports Carbon modifier flags, not `NSEvent.ModifierFlags`.
+    static func matches(_ shortcut: GlobalShortcut, symbolicKeyCode: Int, symbolicModifiers: Int) -> Bool {
+        let significantMask = controlKey | optionKey | shiftKey | cmdKey
+        return symbolicKeyCode == Int(shortcut.keyCode)
+            && (symbolicModifiers & significantMask) == (Int(shortcut.carbonModifiers) & significantMask)
     }
 }

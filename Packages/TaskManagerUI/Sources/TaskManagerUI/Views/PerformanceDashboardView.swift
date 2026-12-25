@@ -164,7 +164,8 @@ public struct PerformanceDashboardView: View {
                             values: store.cpuTotalHistory,
                             color: PulseTheme.pCoreBlue
                         )
-                    ]
+                    ],
+                    windowSeconds: store.chartWindowSeconds
                 )
                 .frame(height: 270)
                 .contentShape(Rectangle())
@@ -184,7 +185,8 @@ public struct PerformanceDashboardView: View {
                             values: store.cpuEClusterHistory,
                             color: PulseTheme.eCoreTeal
                         )
-                    ]
+                    ],
+                    windowSeconds: store.chartWindowSeconds
                 )
                 .frame(height: 270)
                 .contentShape(Rectangle())
@@ -238,7 +240,7 @@ public struct PerformanceDashboardView: View {
                 StatCell(
                     title: store.t(store.capabilities.supportsFullProcessList ? "Processes" : "Running Apps"),
                     value: store.capabilities.supportsFullProcessList
-                        ? "\(store.processSnapshot.totalProcessCount)"
+                        ? "\(store.liveProcessCount)"
                         : "\(store.snapshot.runningApps.count)"
                 )
                 StatCell(
@@ -296,7 +298,8 @@ public struct PerformanceDashboardView: View {
                         values: store.memoryHistory,
                         color: pressureColor
                     )
-                ]
+                ],
+                windowSeconds: store.chartWindowSeconds
             )
             .frame(height: 240)
             .contentShape(Rectangle())
@@ -369,7 +372,8 @@ public struct PerformanceDashboardView: View {
                         values: store.gpuRendererHistory,
                         color: PulseTheme.pCoreBlue
                     )
-                ]
+                ],
+                windowSeconds: store.chartWindowSeconds
             )
             .frame(height: 260)
             .contentShape(Rectangle())
@@ -416,6 +420,7 @@ public struct PerformanceDashboardView: View {
                     )
                 ],
                 maxValue: nil,
+                windowSeconds: store.chartWindowSeconds,
                 yAxisFormatter: { TelemetryFormatters.bytesPerSecond($0) }
             )
             .frame(height: 240)
@@ -487,6 +492,7 @@ public struct PerformanceDashboardView: View {
                     )
                 ],
                 maxValue: nil,
+                windowSeconds: store.chartWindowSeconds,
                 yAxisFormatter: { TelemetryFormatters.bitsPerSecond($0) }
             )
             .frame(height: 240)

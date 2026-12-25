@@ -72,6 +72,10 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
 
 /// Centralized runtime localization lookup supporting both compiled `.lproj` bundles and `.loctable` catalogs.
 public enum L10n {
+    private static let cacheLock = NSLock()
+    /// Guarded by `cacheLock`.
+    nonisolated(unsafe) private static var bundleCache: [String: Bundle] = [:]
+
     public static func string(_ key: String, locale: Locale = AppLanguage.resolvedSystemLocale(), bundle: Bundle = .main) -> String {
         let code = canonicalCode(for: locale)
         if let lprojBundle = localizedBundle(for: code, in: bundle) {
@@ -106,9 +110,16 @@ public enum L10n {
     }
 
     private static func localizedBundle(for code: String, in bundle: Bundle) -> Bundle? {
-        guard let path = bundle.path(forResource: code, ofType: "lproj") else {
-            return nil
+        // Looked up for every visible label on every refresh, so avoid hitting the file system each time.
+        let cacheKey = "\(bundle.bundlePath)|\(code)"
+        return cacheLock.withLock {
+            if let cached = bundleCache[cacheKey] { return cached }
+            guard let path = bundle.path(forResource: code, ofType: "lproj"),
+                  let localized = Bundle(path: path) else {
+                return nil
+            }
+            bundleCache[cacheKey] = localized
+            return localized
         }
-        return Bundle(path: path)
     }
 }

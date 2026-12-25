@@ -24,6 +24,8 @@ public struct ProcessNode: Identifiable, Sendable, Equatable {
     public let niceValue: Int32
     public let executablePath: String?
     public let children: [ProcessNode]
+    /// `true` when macOS denies resource metrics for this process because another user (usually root) owns it.
+    public let isRestricted: Bool
 
     public var totalDiskBytesPerSec: Double {
         diskReadBytesPerSec + diskWriteBytesPerSec
@@ -50,7 +52,8 @@ public struct ProcessNode: Identifiable, Sendable, Equatable {
         threadCount: Int32,
         niceValue: Int32,
         executablePath: String?,
-        children: [ProcessNode] = []
+        children: [ProcessNode] = [],
+        isRestricted: Bool = false
     ) {
         self.id = id ?? "pid-\(pid)"
         self.pid = pid
@@ -69,6 +72,7 @@ public struct ProcessNode: Identifiable, Sendable, Equatable {
         self.niceValue = niceValue
         self.executablePath = executablePath
         self.children = children
+        self.isRestricted = isRestricted
     }
 }
 
@@ -158,13 +162,16 @@ public struct UserResourceSummary: Identifiable, Sendable, Equatable {
     public let cpuPercent: Double
     public let memoryBytes: UInt64
     public let diskBytesPerSec: Double
+    /// `true` when macOS denies resource metrics for every process of this user.
+    public let isRestricted: Bool
 
     public init(
         username: String,
         processCount: Int,
         cpuPercent: Double,
         memoryBytes: UInt64,
-        diskBytesPerSec: Double
+        diskBytesPerSec: Double,
+        isRestricted: Bool = false
     ) {
         self.id = username
         self.username = username
@@ -172,6 +179,7 @@ public struct UserResourceSummary: Identifiable, Sendable, Equatable {
         self.cpuPercent = cpuPercent
         self.memoryBytes = memoryBytes
         self.diskBytesPerSec = diskBytesPerSec
+        self.isRestricted = isRestricted
     }
 }
 
@@ -246,6 +254,8 @@ public struct LaunchdServiceInfo: Identifiable, Sendable, Equatable {
 /// Protocol injected only in Direct Distribution builds. MAS builds pass `nil`.
 public protocol ProcessTelemetryProvider: Sendable {
     func sampleProcesses(workspaceApps: [WorkspaceAppInfo]) async -> ProcessSnapshot
+    /// Counts processes without collecting per-process metrics.
+    func processCount() async -> Int
     func performAction(_ action: ProcessAction, pid: pid_t) async throws
     func loadStartupEntries() async -> [StartupEntry]
     func inspectProcess(pid: pid_t) async -> ProcessInspectionDetails

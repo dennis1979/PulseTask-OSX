@@ -4,16 +4,19 @@ import Foundation
 /// Sandbox-safe Apple Silicon CPU collector using `host_processor_info(PROCESSOR_CPU_LOAD_INFO)`.
 final class CPUCollector: @unchecked Sendable {
     private struct CoreTicks {
-        let user: UInt64
-        let system: UInt64
-        let idle: UInt64
-        let nice: UInt64
+        // Kept as 32-bit so that wrapping subtraction stays correct when the kernel counters overflow.
+        let user: UInt32
+        let system: UInt32
+        let idle: UInt32
+        let nice: UInt32
     }
 
     private var previousTicks: [CoreTicks] = []
     private let efficiencyCoreCount: Int
     private let performanceCoreCount: Int
     private let bootDate: Date?
+    /// `mach_host_self()` adds a send-right reference on every call, so it is fetched only once.
+    private let hostPort = mach_host_self()
 
     init(profile: AppleSiliconProfile) {
         self.efficiencyCoreCount = profile.efficiencyCoreCount
@@ -27,7 +30,7 @@ final class CPUCollector: @unchecked Sendable {
         var numCpuInfo: mach_msg_type_number_t = 0
 
         let result = host_processor_info(
-            mach_host_self(),
+            hostPort,
             PROCESSOR_CPU_LOAD_INFO,
             &cpuCount,
             &cpuInfoPtr,
@@ -50,10 +53,10 @@ final class CPUCollector: @unchecked Sendable {
         let stride = Int(CPU_STATE_MAX)
         for i in 0..<coreCount {
             let base = i * stride
-            let user = UInt64(UInt32(bitPattern: cpuInfo[base + Int(CPU_STATE_USER)]))
-            let system = UInt64(UInt32(bitPattern: cpuInfo[base + Int(CPU_STATE_SYSTEM)]))
-            let idle = UInt64(UInt32(bitPattern: cpuInfo[base + Int(CPU_STATE_IDLE)]))
-            let nice = UInt64(UInt32(bitPattern: cpuInfo[base + Int(CPU_STATE_NICE)]))
+            let user = UInt32(bitPattern: cpuInfo[base + Int(CPU_STATE_USER)])
+            let system = UInt32(bitPattern: cpuInfo[base + Int(CPU_STATE_SYSTEM)])
+            let idle = UInt32(bitPattern: cpuInfo[base + Int(CPU_STATE_IDLE)])
+            let nice = UInt32(bitPattern: cpuInfo[base + Int(CPU_STATE_NICE)])
             currentTicks.append(CoreTicks(user: user, system: system, idle: idle, nice: nice))
         }
 
