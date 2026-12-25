@@ -24,6 +24,11 @@ public final class SystemAlertNotifier: NSObject, AlertNotifying, UNUserNotifica
     }
 
     public func permission() async -> AlertPermission {
+        await Self.currentPermission()
+    }
+
+    /// Nonisolated, because older SDKs don't mark `UNNotificationSettings` as sendable, so it can't reach the main actor.
+    private nonisolated static func currentPermission() async -> AlertPermission {
         switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
         case .notDetermined: return .notDetermined
         case .denied: return .denied
