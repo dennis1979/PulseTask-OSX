@@ -66,19 +66,23 @@ public struct ChartSeries: Sendable {
     }
 }
 
-/// 60-second Windows-Task-Manager-inspired real-time grid area chart rendered with SwiftUI Canvas.
+/// Windows-Task-Manager-inspired real-time grid area chart rendered with SwiftUI Canvas.
 public struct LiveAreaChart: View {
     public let series: [ChartSeries]
     public let maxValue: Double?
+    /// Time span covered by the full chart width, which depends on the sampling interval.
+    public let windowSeconds: Double
     public let yAxisFormatter: (Double) -> String
 
     public init(
         series: [ChartSeries],
         maxValue: Double? = 100,
+        windowSeconds: Double = 60,
         yAxisFormatter: @escaping (Double) -> String = { "\(Int($0))%" }
     ) {
         self.series = series
         self.maxValue = maxValue
+        self.windowSeconds = windowSeconds
         self.yAxisFormatter = yAxisFormatter
     }
 
@@ -122,13 +126,13 @@ public struct LiveAreaChart: View {
             }
 
             HStack {
-                Text("60s")
+                Text(timeLabel(fraction: 1))
                 Spacer()
-                Text("45s")
+                Text(timeLabel(fraction: 0.75))
                 Spacer()
-                Text("30s")
+                Text(timeLabel(fraction: 0.5))
                 Spacer()
-                Text("15s")
+                Text(timeLabel(fraction: 0.25))
                 Spacer()
                 Text("0s")
                 Spacer().frame(width: 64)
@@ -149,6 +153,10 @@ public struct LiveAreaChart: View {
                 }
             }
         }
+    }
+
+    private func timeLabel(fraction: Double) -> String {
+        String(format: "%gs", windowSeconds * fraction)
     }
 
     private func drawGrid(in context: inout GraphicsContext, size: CGSize) {

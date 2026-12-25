@@ -27,16 +27,17 @@ public final class GlobalHotkeyManager {
 
     @discardableResult
     public func register(_ shortcut: GlobalShortcut?) -> ShortcutConflictStatus {
-        unregister()
-
         guard let shortcut else {
+            unregister()
             return .none
         }
 
+        // A rejected shortcut must leave the current registration working.
         let precheck = ShortcutConflictChecker.check(shortcut)
         if precheck == .systemReserved {
             return .systemReserved
         }
+        unregister()
 
         var ref: EventHotKeyRef?
         let id = EventHotKeyID(signature: Self.signature, id: Self.hotKeyIDValue)

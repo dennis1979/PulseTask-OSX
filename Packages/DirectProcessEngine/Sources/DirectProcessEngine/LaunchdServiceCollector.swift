@@ -21,7 +21,7 @@ public enum LaunchdServiceCollector {
 
         let pipe = Pipe()
         process.standardOutput = pipe
-        process.standardError = Pipe()
+        process.standardError = FileHandle.nullDevice
 
         do {
             try process.run()
@@ -40,7 +40,7 @@ public enum LaunchdServiceCollector {
         process.arguments = [start ? "start" : "stop", label]
 
         let errPipe = Pipe()
-        process.standardOutput = Pipe()
+        process.standardOutput = FileHandle.nullDevice
         process.standardError = errPipe
 
         try process.run()

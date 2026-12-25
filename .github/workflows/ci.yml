@@ -32,6 +32,9 @@ jobs:
       - name: Run DirectProcessEngine unit tests
         run: swift test --package-path Packages/DirectProcessEngine
 
+      - name: Run TaskManagerUI unit tests
+        run: swift test --package-path Packages/TaskManagerUI
+
       - name: Build PulseTask (Release, arm64)
         run: |
           xcodebuild \

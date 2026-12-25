@@ -5,8 +5,8 @@ import Foundation
 final class NetworkCollector: @unchecked Sendable {
     private struct InterfaceCounters {
         let timestamp: Date
-        let inBytes: UInt64
-        let outBytes: UInt64
+        let inBytes: UInt32
+        let outBytes: UInt32
     }
 
     private var previousByInterface: [String: InterfaceCounters] = [:]
@@ -18,7 +18,7 @@ final class NetworkCollector: @unchecked Sendable {
         }
         defer { freeifaddrs(ifaddrPtr) }
 
-        var rawCounters: [String: (inBytes: UInt64, outBytes: UInt64, isUp: Bool)] = [:]
+        var rawCounters: [String: (inBytes: UInt32, outBytes: UInt32, isUp: Bool)] = [:]
         var ipv4Map: [String: String] = [:]
 
         var cursor: UnsafeMutablePointer<ifaddrs>? = firstAddr
@@ -35,9 +35,7 @@ final class NetworkCollector: @unchecked Sendable {
 
             if family == AF_LINK, let dataPtr = current.pointee.ifa_data {
                 let ifData = dataPtr.assumingMemoryBound(to: if_data.self).pointee
-                let inBytes = UInt64(ifData.ifi_ibytes)
-                let outBytes = UInt64(ifData.ifi_obytes)
-                rawCounters[name] = (inBytes, outBytes, isUp)
+                rawCounters[name] = (ifData.ifi_ibytes, ifData.ifi_obytes, isUp)
             } else if family == AF_INET {
                 var hostBuffer = [CChar](repeating: 0, count: Int(NI_MAXHOST))
                 let res = getnameinfo(
@@ -73,12 +71,8 @@ final class NetworkCollector: @unchecked Sendable {
             var upRate: Double = 0
             if let prev = previousByInterface[name] {
                 let dt = max(0.05, now.timeIntervalSince(prev.timestamp))
-                if stats.inBytes >= prev.inBytes {
-                    downRate = Double(stats.inBytes - prev.inBytes) / dt
-                }
-                if stats.outBytes >= prev.outBytes {
-                    upRate = Double(stats.outBytes - prev.outBytes) / dt
-                }
+                downRate = Double(Self.counterDelta(from: prev.inBytes, to: stats.inBytes)) / dt
+                upRate = Double(Self.counterDelta(from: prev.outBytes, to: stats.outBytes)) / dt
             }
 
             // Avoid double-counting VPN tunnel traffic vs physical interface if utun is also active.
@@ -113,6 +107,14 @@ final class NetworkCollector: @unchecked Sendable {
             totalUploadBytesPerSec: totalUp,
             interfaces: interfaces
         )
+    }
+
+    /// `getifaddrs()` exposes 32-bit byte counters that wrap every 4 GB.
+    /// A decrease that would need more than 2 GB of traffic is treated as an interface reset instead of a wrap.
+    static func counterDelta(from previous: UInt32, to current: UInt32) -> UInt32 {
+        let delta = current &- previous
+        if current < previous && delta > UInt32.max / 2 { return 0 }
+        return delta
     }
 
     private func shouldIncludeInterface(_ name: String) -> Bool {

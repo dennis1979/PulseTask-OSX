@@ -25,6 +25,7 @@ public enum DirectProcessError: LocalizedError, Sendable {
 public actor DirectProcessCollector: ProcessTelemetryProvider {
     private struct PreviousSample {
         let timestamp: Date
+        let startTime: Int64
         let cpuNanoseconds: UInt64
         let diskReadBytes: UInt64
         let diskWriteBytes: UInt64
@@ -43,6 +44,7 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
         let threadCount: Int32
         let niceValue: Int32
         let architecture: CPUArchitecture
+        let isRestricted: Bool
     }
 
     private var previousByPID: [pid_t: PreviousSample] = [:]
@@ -61,26 +63,57 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
 
     public func sampleProcesses(workspaceApps: [WorkspaceAppInfo]) async -> ProcessSnapshot {
         let now = Date()
-        let pids = listAllPIDs()
+        let kernelProcesses = listKernelProcesses()
         let validApps = workspaceApps.filter { $0.pid > 0 }
         let appByPID = Dictionary(validApps.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
 
         var rawProcesses: [RawProcess] = []
-        rawProcesses.reserveCapacity(pids.count)
+        rawProcesses.reserveCapacity(kernelProcesses.count)
 
         var nextPrevious: [pid_t: PreviousSample] = [:]
-        nextPrevious.reserveCapacity(pids.count)
+        nextPrevious.reserveCapacity(kernelProcesses.count)
 
         var seenPIDs = Set<pid_t>()
-        seenPIDs.reserveCapacity(pids.count)
+        seenPIDs.reserveCapacity(kernelProcesses.count)
 
         var totalThreads = 0
 
-        for pid in pids where pid > 0 && seenPIDs.insert(pid).inserted {
+        for info in kernelProcesses where seenPIDs.insert(info.kp_proc.p_pid).inserted {
+            let pid = info.kp_proc.p_pid
+            let path = processPath(pid: pid)
+            // P_TRANSLATED (0x00020000) indicates a Rosetta 2 x86_64 process on Apple Silicon.
+            let isTranslated = (info.kp_proc.p_flag & 0x0002_0000) != 0
+            let architecture = appByPID[pid]?.architecture ?? (isTranslated ? .rosettaIntel : .appleSilicon)
+
             var taskAll = proc_taskallinfo()
             let taskAllSize = Int32(MemoryLayout<proc_taskallinfo>.size)
             let bytesReturned = proc_pidinfo(pid, PROC_PIDTASKALLINFO, 0, &taskAll, taskAllSize)
-            guard bytesReturned == taskAllSize else { continue }
+            guard bytesReturned == taskAllSize else {
+                // Our own processes are always readable, so a failure means that this one has just exited.
+                let uid = info.kp_eproc.e_ucred.cr_uid
+                guard uid != currentUID else { continue }
+
+                // macOS only exposes task metrics for the current user's processes, so list the rest without them.
+                let kernelName = extractCString(info.kp_proc.p_comm) ?? "PID \(pid)"
+                rawProcesses.append(
+                    RawProcess(
+                        pid: pid,
+                        ppid: info.kp_eproc.e_ppid,
+                        uid: uid,
+                        name: appByPID[pid]?.name ?? path.map { ($0 as NSString).lastPathComponent } ?? kernelName,
+                        path: path,
+                        cpuPercent: 0,
+                        memoryBytes: 0,
+                        diskReadPerSec: 0,
+                        diskWritePerSec: 0,
+                        threadCount: 0,
+                        niceValue: Int32(info.kp_proc.p_nice),
+                        architecture: architecture,
+                        isRestricted: true
+                    )
+                )
+                continue
+            }
 
             let bsd = taskAll.pbsd
             let task = taskAll.ptinfo
@@ -90,7 +123,6 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
             totalThreads += Int(threadCount)
 
             let rawName = extractCString(bsd.pbi_name) ?? extractCString(bsd.pbi_comm) ?? "PID \(pid)"
-            let path = processPath(pid: pid)
 
             // Prefer `proc_pid_rusage` for accurate physical footprint + disk I/O
             var rusage = rusage_info_v4()
@@ -117,9 +149,11 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
                 diskWrite = 0
             }
 
+            let startTime = Int64(bsd.pbi_start_tvsec) * 1_000_000 + Int64(bsd.pbi_start_tvusec)
             let cpuNs = UInt64(Double(cpuTicks) * machTicksToNanoseconds)
             nextPrevious[pid] = PreviousSample(
                 timestamp: now,
+                startTime: startTime,
                 cpuNanoseconds: cpuNs,
                 diskReadBytes: diskRead,
                 diskWriteBytes: diskWrite
@@ -129,7 +163,8 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
             var diskReadPerSec: Double = 0
             var diskWritePerSec: Double = 0
 
-            if let prev = previousByPID[pid] {
+            // A different start time means that the PID was reused by a new process.
+            if let prev = previousByPID[pid], prev.startTime == startTime {
                 let dt = max(0.05, now.timeIntervalSince(prev.timestamp))
                 if cpuNs >= prev.cpuNanoseconds {
                     let deltaCpuSeconds = Double(cpuNs - prev.cpuNanoseconds) / 1_000_000_000.0
@@ -142,15 +177,6 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
                 if diskWrite >= prev.diskWriteBytes {
                     diskWritePerSec = Double(diskWrite - prev.diskWriteBytes) / dt
                 }
-            }
-
-            let arch: CPUArchitecture
-            if let wsApp = appByPID[pid] {
-                arch = wsApp.architecture
-            } else if (bsd.pbi_flags & UInt32(PROC_FLAG_LP64)) != 0 {
-                arch = detectArchitecture(pid: pid)
-            } else {
-                arch = .appleSilicon
             }
 
             rawProcesses.append(
@@ -166,7 +192,8 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
                     diskWritePerSec: diskWritePerSec,
                     threadCount: threadCount,
                     niceValue: bsd.pbi_nice,
-                    architecture: arch
+                    architecture: architecture,
+                    isRestricted: false
                 )
             )
         }
@@ -179,6 +206,10 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
             workspaceApps: workspaceApps,
             totalThreads: totalThreads
         )
+    }
+
+    public func processCount() async -> Int {
+        listKernelProcesses().count
     }
 
     public func performAction(_ action: ProcessAction, pid: pid_t) async throws {
@@ -245,6 +276,8 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
             guard let url = app.bundleURL else { return nil }
             return (url.path + "/", app)
         }
+        // Longest first, so that an app nested in another app's bundle claims its own helpers.
+        .sorted { $0.prefix.count > $1.prefix.count }
 
         let parentByPID = Dictionary(rawProcesses.map { ($0.pid, $0.ppid) }, uniquingKeysWith: { first, _ in first })
 
@@ -384,21 +417,32 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
             threadCount: raw.threadCount,
             niceValue: raw.niceValue,
             executablePath: raw.path,
-            children: children
+            children: children,
+            isRestricted: raw.isRestricted
         )
     }
 
     // MARK: - Low-Level Darwin Helpers
 
-    private func listAllPIDs() -> [pid_t] {
-        let initialBytes = proc_listallpids(nil, 0)
-        guard initialBytes > 0 else { return [] }
-        let estimatedCount = Int(initialBytes) + 128
-        var pids = [pid_t](repeating: 0, count: estimatedCount)
-        let bufferSize = Int32(pids.count * MemoryLayout<pid_t>.stride)
-        let actualCount = proc_listallpids(&pids, bufferSize)
-        guard actualCount > 0 else { return [] }
-        return Array(pids.prefix(Int(actualCount)))
+    /// Reads every live process in one call. Unlike `proc_pidinfo`, this also covers other users' processes.
+    private func listKernelProcesses() -> [kinfo_proc] {
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_ALL]
+        let stride = MemoryLayout<kinfo_proc>.stride
+
+        // The list can outgrow the buffer between the two calls, so retry with a fresh size.
+        for _ in 0..<3 {
+            var size = 0
+            guard sysctl(&mib, u_int(mib.count), nil, &size, nil, 0) == 0, size > 0 else { return [] }
+            var processes = [kinfo_proc](repeating: kinfo_proc(), count: size / stride + 64)
+            size = processes.count * stride
+            if sysctl(&mib, u_int(mib.count), &processes, &size, nil, 0) == 0 {
+                return processes.prefix(size / stride).filter {
+                    $0.kp_proc.p_pid > 0 && Int32($0.kp_proc.p_stat) != SZOMB
+                }
+            }
+            guard errno == ENOMEM else { return [] }
+        }
+        return []
     }
 
     private func processPath(pid: pid_t) -> String? {
@@ -407,18 +451,6 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
         guard length > 0 else { return nil }
         let bytes = buffer.prefix(Int(length)).map { UInt8(bitPattern: $0) }
         return String(decoding: bytes, as: UTF8.self)
-    }
-
-    private func detectArchitecture(pid: pid_t) -> CPUArchitecture {
-        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
-        var info = kinfo_proc()
-        var size = MemoryLayout<kinfo_proc>.size
-        guard sysctl(&mib, u_int(mib.count), &info, &size, nil, 0) == 0 else {
-            return .appleSilicon
-        }
-        // P_TRANSLATED (0x00020000) indicates Rosetta 2 x86_64 process on Apple Silicon.
-        let pTranslated: Int32 = 0x0002_0000
-        return (info.kp_proc.p_flag & pTranslated) != 0 ? .rosettaIntel : .appleSilicon
     }
 
     private func username(for uid: uid_t) -> String {

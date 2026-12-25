@@ -99,13 +99,18 @@ public enum RefreshInterval: Double, CaseIterable, Identifiable, Sendable {
 public final class TelemetryStore {
     public let capabilities: AppCapabilities
     public let hardwareProfile: AppleSiliconProfile
+    private let defaults: UserDefaults
 
     public var selectedTab: SidebarTab = .performance
     public var selectedMetric: PerformanceMetric = .cpu
     public var cpuViewMode: CPUChartMode = .peClusters
-    public var refreshInterval: RefreshInterval = .normal
+    public var refreshInterval: RefreshInterval {
+        didSet { defaults.set(refreshInterval.rawValue, forKey: "PulseTask.RefreshInterval") }
+    }
     public var isPaused: Bool = false
-    public var isAlwaysOnTop: Bool = false
+    public var isAlwaysOnTop: Bool {
+        didSet { defaults.set(isAlwaysOnTop, forKey: "PulseTask.AlwaysOnTop") }
+    }
     public var displayMode: WindowDisplayMode = .full
     public var searchText: String = ""
     public var lastErrorMessage: String?
@@ -116,23 +121,38 @@ public final class TelemetryStore {
     }
 
     // Preferences
-    public var appearanceMode: AppearanceMode = .dark
+    public var appearanceMode: AppearanceMode {
+        didSet { defaults.set(appearanceMode.rawValue, forKey: "PulseTask.AppearanceMode") }
+    }
     public var appLanguage: AppLanguage {
         didSet {
-            UserDefaults.standard.set(appLanguage.rawValue, forKey: "PulseTask.AppLanguage")
+            defaults.set(appLanguage.rawValue, forKey: "PulseTask.AppLanguage")
+            activeLocale = appLanguage.locale
         }
     }
     public var isMenuBarMonitorEnabled: Bool {
         didSet {
-            UserDefaults.standard.set(isMenuBarMonitorEnabled, forKey: "PulseTask.MenuBarEnabled")
+            defaults.set(isMenuBarMonitorEnabled, forKey: "PulseTask.MenuBarEnabled")
         }
     }
-    public var showMenuBarCPU: Bool = true
-    public var showMenuBarMemory: Bool = true
-    public var showMenuBarGPU: Bool = false
-    public var showMenuBarNetwork: Bool = false
-    public var alertsEnabled: Bool = true
-    public var thermalAlertsEnabled: Bool = true
+    public var showMenuBarCPU: Bool {
+        didSet { defaults.set(showMenuBarCPU, forKey: "PulseTask.ShowMenuBarCPU") }
+    }
+    public var showMenuBarMemory: Bool {
+        didSet { defaults.set(showMenuBarMemory, forKey: "PulseTask.ShowMenuBarMemory") }
+    }
+    public var showMenuBarGPU: Bool {
+        didSet { defaults.set(showMenuBarGPU, forKey: "PulseTask.ShowMenuBarGPU") }
+    }
+    public var showMenuBarNetwork: Bool {
+        didSet { defaults.set(showMenuBarNetwork, forKey: "PulseTask.ShowMenuBarNetwork") }
+    }
+    public var alertsEnabled: Bool {
+        didSet { defaults.set(alertsEnabled, forKey: "PulseTask.MemoryAlertsEnabled") }
+    }
+    public var thermalAlertsEnabled: Bool {
+        didSet { defaults.set(thermalAlertsEnabled, forKey: "PulseTask.ThermalAlertsEnabled") }
+    }
     public var alertEvents: [TelemetryAlertEvent] = []
     public private(set) var globalShortcut: GlobalShortcut?
     public private(set) var globalShortcutStatus: ShortcutConflictStatus = .none
@@ -153,12 +173,12 @@ public final class TelemetryStore {
             globalShortcut = shortcut
             globalShortcutStatus = status
             if let encoded = try? JSONEncoder().encode(shortcut) {
-                UserDefaults.standard.set(encoded, forKey: "PulseTask.GlobalShortcut")
+                defaults.set(encoded, forKey: "PulseTask.GlobalShortcut")
             }
         } else {
             globalShortcut = nil
             globalShortcutStatus = globalShortcutRegistrar?(nil) ?? .none
-            UserDefaults.standard.removeObject(forKey: "PulseTask.GlobalShortcut")
+            defaults.removeObject(forKey: "PulseTask.GlobalShortcut")
         }
     }
 
@@ -184,8 +204,12 @@ public final class TelemetryStore {
         displayMode = (displayMode == .compactApps) ? .full : .compactApps
     }
 
-    public var activeLocale: Locale {
-        appLanguage.locale
+    /// Resolved once per language change, because every visible label reads it on every refresh.
+    public private(set) var activeLocale: Locale
+
+    /// Time span covered by the history buffers at the current refresh interval.
+    public var chartWindowSeconds: Double {
+        Double(Self.historyCapacity) * refreshInterval.rawValue
     }
 
     public func t(_ key: String) -> String {
@@ -204,24 +228,27 @@ public final class TelemetryStore {
 
     public private(set) var snapshot: SystemTelemetrySnapshot
     public private(set) var processSnapshot: ProcessSnapshot = .empty
+    /// Kept current on the CPU dashboard, where the full process list is not sampled.
+    public private(set) var liveProcessCount = 0
     public private(set) var startupEntries: [StartupEntry] = []
 
     private var lastPressureLevel: MemoryPressureLevel = .normal
     private var lastThermalState: ThermalStatus = .nominal
 
-    // 60-second fixed-capacity ring buffers
-    private var cpuTotalBuf = RingBuffer<Double>(capacity: 60)
-    private var cpuPBuf = RingBuffer<Double>(capacity: 60)
-    private var cpuEBuf = RingBuffer<Double>(capacity: 60)
+    // Fixed-capacity ring buffers holding the latest 60 samples
+    private static let historyCapacity = 60
+    private var cpuTotalBuf = RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
+    private var cpuPBuf = RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
+    private var cpuEBuf = RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
     private var perCoreBufs: [Int: RingBuffer<Double>] = [:]
-    private var memoryBuf = RingBuffer<Double>(capacity: 60)
-    private var gpuBuf = RingBuffer<Double>(capacity: 60)
-    private var gpuRendererBuf = RingBuffer<Double>(capacity: 60)
-    private var gpuTilerBuf = RingBuffer<Double>(capacity: 60)
-    private var diskReadBuf = RingBuffer<Double>(capacity: 60)
-    private var diskWriteBuf = RingBuffer<Double>(capacity: 60)
-    private var netDownBuf = RingBuffer<Double>(capacity: 60)
-    private var netUpBuf = RingBuffer<Double>(capacity: 60)
+    private var memoryBuf = RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
+    private var gpuBuf = RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
+    private var gpuRendererBuf = RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
+    private var gpuTilerBuf = RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
+    private var diskReadBuf = RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
+    private var diskWriteBuf = RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
+    private var netDownBuf = RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
+    private var netUpBuf = RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
 
     public var cpuTotalHistory: [Double] { cpuTotalBuf.elements }
     public var cpuPClusterHistory: [Double] { cpuPBuf.elements }
@@ -254,7 +281,8 @@ public final class TelemetryStore {
                 processCount: nodes.count,
                 cpuPercent: nodes.reduce(0) { $0 + $1.cpuPercent },
                 memoryBytes: nodes.reduce(0) { $0 + $1.memoryBytes },
-                diskBytesPerSec: nodes.reduce(0) { $0 + $1.totalDiskBytesPerSec }
+                diskBytesPerSec: nodes.reduce(0) { $0 + $1.totalDiskBytesPerSec },
+                isRestricted: nodes.allSatisfy(\.isRestricted)
             )
         }
         .sorted { $0.memoryBytes > $1.memoryBytes }
@@ -263,26 +291,34 @@ public final class TelemetryStore {
     private let engine: SystemTelemetryEngine
     private let processProvider: (any ProcessTelemetryProvider)?
     private var pollingTask: Task<Void, Never>?
-    private var iconCache: [String: NSImage] = [:]
+    /// Filled while views render, so it must not be observed: a cache miss would invalidate every view showing an icon.
+    @ObservationIgnored private var iconCache: [String: NSImage] = [:]
 
     public init(
         capabilities: AppCapabilities,
-        processProvider: (any ProcessTelemetryProvider)? = nil
+        processProvider: (any ProcessTelemetryProvider)? = nil,
+        defaults: UserDefaults = .standard
     ) {
+        self.defaults = defaults
         self.capabilities = capabilities
         self.processProvider = processProvider
-        if let saved = UserDefaults.standard.string(forKey: "PulseTask.AppLanguage"),
-           let parsed = AppLanguage(rawValue: saved) {
-            self.appLanguage = parsed
-        } else {
-            self.appLanguage = .system
+        func savedFlag(_ key: String, default fallback: Bool) -> Bool {
+            defaults.object(forKey: "PulseTask.\(key)") as? Bool ?? fallback
         }
-        if UserDefaults.standard.object(forKey: "PulseTask.MenuBarEnabled") != nil {
-            self.isMenuBarMonitorEnabled = UserDefaults.standard.bool(forKey: "PulseTask.MenuBarEnabled")
-        } else {
-            self.isMenuBarMonitorEnabled = true
-        }
-        if let data = UserDefaults.standard.data(forKey: "PulseTask.GlobalShortcut"),
+        let language = defaults.string(forKey: "PulseTask.AppLanguage").flatMap(AppLanguage.init(rawValue:)) ?? .system
+        self.appLanguage = language
+        self.activeLocale = language.locale
+        self.appearanceMode = defaults.string(forKey: "PulseTask.AppearanceMode").flatMap(AppearanceMode.init(rawValue:)) ?? .dark
+        self.refreshInterval = (defaults.object(forKey: "PulseTask.RefreshInterval") as? Double).flatMap(RefreshInterval.init(rawValue:)) ?? .normal
+        self.isAlwaysOnTop = savedFlag("AlwaysOnTop", default: false)
+        self.isMenuBarMonitorEnabled = savedFlag("MenuBarEnabled", default: true)
+        self.showMenuBarCPU = savedFlag("ShowMenuBarCPU", default: true)
+        self.showMenuBarMemory = savedFlag("ShowMenuBarMemory", default: true)
+        self.showMenuBarGPU = savedFlag("ShowMenuBarGPU", default: false)
+        self.showMenuBarNetwork = savedFlag("ShowMenuBarNetwork", default: false)
+        self.alertsEnabled = savedFlag("MemoryAlertsEnabled", default: true)
+        self.thermalAlertsEnabled = savedFlag("ThermalAlertsEnabled", default: true)
+        if let data = defaults.data(forKey: "PulseTask.GlobalShortcut"),
            let savedShortcut = try? JSONDecoder().decode(GlobalShortcut.self, from: data) {
             self.globalShortcut = savedShortcut
         }
@@ -335,6 +371,7 @@ public final class TelemetryStore {
         recordHistories(newSnapshot)
         if let newProcessSnapshot {
             self.processSnapshot = newProcessSnapshot
+            self.liveProcessCount = newProcessSnapshot.totalProcessCount
         }
     }
 
@@ -346,14 +383,22 @@ public final class TelemetryStore {
         evaluateAlerts(for: newSnapshot)
 
         if let provider = processProvider {
-            let shouldSampleProcesses =
-                selectedTab == .processes ||
-                selectedTab == .details ||
-                selectedTab == .users ||
-                processSnapshot.totalProcessCount == 0
-            if shouldSampleProcesses {
-                self.processSnapshot = await provider.sampleProcesses(workspaceApps: workspaceApps)
+            if needsProcessSampling {
+                let sampled = await provider.sampleProcesses(workspaceApps: workspaceApps)
+                self.processSnapshot = sampled
+                self.liveProcessCount = sampled.totalProcessCount
+            } else if displayMode == .full && selectedTab == .performance && selectedMetric == .cpu {
+                self.liveProcessCount = await provider.processCount()
             }
+        }
+    }
+
+    /// Sampling every process is the most expensive step, so it only runs while a visible view shows the result.
+    private var needsProcessSampling: Bool {
+        if processSnapshot.totalProcessCount == 0 { return true }
+        guard displayMode == .full, [.processes, .details, .users].contains(selectedTab) else { return false }
+        return NSApplication.shared.windows.contains { window in
+            window.canBecomeMain && window.occlusionState.contains(.visible)
         }
     }
 
@@ -383,7 +428,10 @@ public final class TelemetryStore {
         guard let provider = processProvider else { return }
         inspectedProcess = node
         inspectionDetails = nil
-        inspectionDetails = await provider.inspectProcess(pid: node.pid)
+        let details = await provider.inspectProcess(pid: node.pid)
+        // The user may have closed the inspector or opened another process in the meantime.
+        guard inspectedProcess?.id == node.id else { return }
+        inspectionDetails = details
     }
 
     public func performProcessAction(_ action: ProcessAction, pid: pid_t) async {
@@ -413,7 +461,7 @@ public final class TelemetryStore {
         } else {
             img = NSImage(systemSymbolName: "terminal", accessibilityDescription: nil) ?? NSImage()
         }
-        if iconCache.count > 256 {
+        if iconCache.count > 512 {
             iconCache.removeAll(keepingCapacity: true)
         }
         iconCache[key] = img
@@ -426,7 +474,7 @@ public final class TelemetryStore {
         cpuEBuf.append(snap.cpu.efficiencyClusterPercent)
 
         for core in snap.cpu.perCore {
-            var buf = perCoreBufs[core.id] ?? RingBuffer<Double>(capacity: 60)
+            var buf = perCoreBufs[core.id] ?? RingBuffer<Double>(capacity: TelemetryStore.historyCapacity)
             buf.append(core.totalPercent)
             perCoreBufs[core.id] = buf
         }

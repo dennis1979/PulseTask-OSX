@@ -17,6 +17,21 @@ struct DirectProcessEngineTests {
         #expect(!snapshot.flatProcesses.isEmpty)
     }
 
+    @Test("DirectProcessCollector lists processes owned by other users without metrics")
+    func listsSystemProcesses() async throws {
+        let collector = DirectProcessCollector()
+        let snapshot = await collector.sampleProcesses(workspaceApps: [])
+
+        let launchd = try #require(snapshot.flatProcesses.first { $0.pid == 1 })
+        #expect(launchd.name == "launchd")
+        #expect(launchd.isRestricted == (getuid() != 0))
+
+        let current = try #require(snapshot.flatProcesses.first { $0.pid == getpid() })
+        #expect(!current.isRestricted)
+        #expect(current.memoryBytes > 0)
+        #expect(await collector.processCount() > 0)
+    }
+
     @Test("DirectProcessCollector safely handles duplicate and invalid (-1) workspace app PIDs")
     func handlesInvalidWorkspaceAppPIDs() async {
         let collector = DirectProcessCollector()

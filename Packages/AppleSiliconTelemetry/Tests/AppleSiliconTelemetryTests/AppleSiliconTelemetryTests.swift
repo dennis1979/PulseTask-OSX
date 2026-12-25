@@ -31,6 +31,21 @@ struct AppleSiliconTelemetryTests {
         #expect(!profile.gpuName.isEmpty)
     }
 
+    @Test("Core clusters are split by performance level, not by level name")
+    func clusterSplit() {
+        #expect(HardwareProfileCollector.splitClusters(levelCoreCounts: [12, 4]) == (12, 4))
+        #expect(HardwareProfileCollector.splitClusters(levelCoreCounts: [6, 12]) == (6, 12))
+        #expect(HardwareProfileCollector.splitClusters(levelCoreCounts: [8]) == (0, 0))
+        #expect(HardwareProfileCollector.splitClusters(levelCoreCounts: []) == (0, 0))
+    }
+
+    @Test("Network counters survive the 32-bit wrap and ignore interface resets")
+    func networkCounterDelta() {
+        #expect(NetworkCollector.counterDelta(from: 1_000, to: 5_000) == 4_000)
+        #expect(NetworkCollector.counterDelta(from: UInt32.max - 99, to: 900) == 1_000)
+        #expect(NetworkCollector.counterDelta(from: 50_000_000, to: 0) == 0)
+    }
+
     @Test("SystemTelemetryEngine collects two snapshots with valid CPU and Memory deltas")
     func systemTelemetrySampling() async throws {
         let engine = SystemTelemetryEngine()

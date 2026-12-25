@@ -5,11 +5,15 @@ import Foundation
 final class MemoryCollector: @unchecked Sendable {
     private let totalMemoryBytes: UInt64
     private let pageSize: UInt64
+    /// `mach_host_self()` adds a send-right reference on every call, so it is fetched only once.
+    private let hostPort: mach_port_t
 
     init(profile: AppleSiliconProfile) {
         self.totalMemoryBytes = profile.totalMemoryBytes
+        let host = mach_host_self()
+        self.hostPort = host
         var vmPageSize: vm_size_t = 0
-        host_page_size(mach_host_self(), &vmPageSize)
+        host_page_size(host, &vmPageSize)
         self.pageSize = vmPageSize > 0 ? UInt64(vmPageSize) : 16_384 // Apple Silicon uses 16KB pages
     }
 
@@ -19,7 +23,7 @@ final class MemoryCollector: @unchecked Sendable {
 
         let kr = withUnsafeMutablePointer(to: &vmStats) { ptr in
             ptr.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { intPtr in
-                host_statistics64(mach_host_self(), HOST_VM_INFO64, intPtr, &count)
+                host_statistics64(hostPort, HOST_VM_INFO64, intPtr, &count)
             }
         }
 

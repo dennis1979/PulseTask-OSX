@@ -24,7 +24,7 @@ final class DiskCollector: @unchecked Sendable {
             lastVolumeRefresh = now
         }
 
-        guard let prev = previousSample else {
+        guard let current, let prev = previousSample else {
             return DiskTelemetry(
                 readBytesPerSec: 0,
                 writeBytesPerSec: 0,
@@ -49,14 +49,15 @@ final class DiskCollector: @unchecked Sendable {
         )
     }
 
-    private func readIOKitCounters(now: Date) -> CounterSample {
+    /// Returns `nil` when IOKit is unavailable, so that a failed read is not mistaken for counters reset to zero.
+    private func readIOKitCounters(now: Date) -> CounterSample? {
         guard let matching = IOServiceMatching("IOBlockStorageDriver") else {
-            return CounterSample(timestamp: now, readBytes: 0, writeBytes: 0, readOps: 0, writeOps: 0)
+            return nil
         }
 
         var iterator: io_iterator_t = 0
         guard IOServiceGetMatchingServices(kIOMainPortDefault, matching, &iterator) == KERN_SUCCESS else {
-            return CounterSample(timestamp: now, readBytes: 0, writeBytes: 0, readOps: 0, writeOps: 0)
+            return nil
         }
         defer { IOObjectRelease(iterator) }
 
@@ -119,7 +120,8 @@ final class DiskCollector: @unchecked Sendable {
                 continue
             }
             let available: UInt64
-            if let important = values.volumeAvailableCapacityForImportantUsage, important >= 0 {
+            // Volumes that don't support this key (such as exFAT or network shares) report 0 rather than nil.
+            if let important = values.volumeAvailableCapacityForImportantUsage, important > 0 {
                 available = UInt64(important)
             } else if let standard = values.volumeAvailableCapacity, standard >= 0 {
                 available = UInt64(standard)

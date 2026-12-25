@@ -54,19 +54,19 @@ public struct DetailsTableView: View {
             .width(74)
 
             TableColumn(store.t("CPU")) { node in
-                Text(String(format: "%.1f%%", node.cpuPercent))
+                Text(node.isRestricted ? "—" : String(format: "%.1f%%", node.cpuPercent))
                     .font(.system(size: 12).monospacedDigit())
             }
             .width(68)
 
             TableColumn(store.t("Memory")) { node in
-                Text(TelemetryFormatters.bytes(node.memoryBytes))
+                Text(node.isRestricted ? "—" : TelemetryFormatters.bytes(node.memoryBytes))
                     .font(.system(size: 12).monospacedDigit())
             }
             .width(86)
 
             TableColumn(store.t("Threads")) { node in
-                Text("\(node.threadCount)")
+                Text(node.isRestricted ? "—" : "\(node.threadCount)")
                     .font(.system(size: 12).monospacedDigit())
             }
             .width(62)
@@ -112,15 +112,15 @@ public struct UsersSummaryView: View {
                     .font(.system(size: 12).monospacedDigit())
             }
             TableColumn(store.t("CPU")) { item in
-                Text(String(format: "%.1f%%", item.cpuPercent))
+                Text(item.isRestricted ? "—" : String(format: "%.1f%%", item.cpuPercent))
                     .font(.system(size: 12).monospacedDigit())
             }
             TableColumn(store.t("Memory")) { item in
-                Text(TelemetryFormatters.bytes(item.memoryBytes))
+                Text(item.isRestricted ? "—" : TelemetryFormatters.bytes(item.memoryBytes))
                     .font(.system(size: 12).monospacedDigit())
             }
             TableColumn(store.t("Disk")) { item in
-                Text(TelemetryFormatters.bytesPerSecond(item.diskBytesPerSec))
+                Text(item.isRestricted ? "—" : TelemetryFormatters.bytesPerSecond(item.diskBytesPerSec))
                     .font(.system(size: 12).monospacedDigit())
             }
         }
