@@ -83,6 +83,24 @@ public struct SettingsView: View {
             .formStyle(.grouped)
             .frame(height: 110)
 
+            if store.alertPermission == .denied && (store.alertsEnabled || store.thermalAlertsEnabled) {
+                HStack(spacing: 8) {
+                    Image(systemName: "bell.slash.fill")
+                        .foregroundStyle(PulseTheme.memoryAmber)
+                    Text(store.t("Notifications are off for PulseTask, so alerts only appear in the list below."))
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button(store.t("Open System Settings")) {
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    .controlSize(.small)
+                }
+                .padding(.horizontal, 18)
+            }
+
             HStack {
                 Text(store.tf("Recent Alerts (%d)", store.alertEvents.count))
                     .font(.system(size: 12.5, weight: .semibold))
@@ -122,6 +140,11 @@ public struct SettingsView: View {
                     }
                 }
             }
+        }
+        .task { await store.refreshAlertPermission() }
+        // The user may have just changed the permission in System Settings.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await store.refreshAlertPermission() }
         }
     }
 }

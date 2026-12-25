@@ -4,7 +4,7 @@ import SwiftUI
 /// Direct Edition Windows-11-inspired Processes Heatmap view with grouped Apps & expandable helpers.
 public struct ProcessesHeatmapView: View {
     @Bindable var store: TelemetryStore
-    @State private var selectedPID: pid_t?
+    @State private var selection: ProcessActionTarget?
     @State private var expandedAppIDs: Set<String> = []
     @State private var showAppsGroup = true
     @State private var showBackgroundGroup = true
@@ -45,7 +45,46 @@ public struct ProcessesHeatmapView: View {
         self.store = store
     }
 
+    struct VisibleRows {
+        var apps: [ProcessNode] = []
+        var background: [ProcessNode] = []
+        var system: [ProcessNode] = []
+        /// Every row on the page, in order, without the ones in collapsed groups or parents.
+        var shown: [ProcessNode] = []
+
+        /// The selected row, or `nil` once it has exited or is no longer shown.
+        func node(for selection: ProcessActionTarget?) -> ProcessNode? {
+            guard let selection else { return nil }
+            return shown.first { $0.pid == selection.pid && $0.startTime == selection.startTime }
+        }
+    }
+
+    private var visibleRows: VisibleRows {
+        var rows = VisibleRows()
+        rows.apps = filteredAndSorted(store.processSnapshot.groupedApps)
+        rows.background = filteredAndSorted(store.processSnapshot.backgroundProcesses)
+        rows.system = filteredAndSorted(store.processSnapshot.systemProcesses)
+        rows.shown = Self.shownNodes(
+            apps: showAppsGroup ? rows.apps : [],
+            background: showBackgroundGroup ? rows.background : [],
+            system: showSystemGroup ? rows.system : [],
+            expandedAppIDs: expandedAppIDs
+        )
+        return rows
+    }
+
+    static func shownNodes(
+        apps: [ProcessNode],
+        background: [ProcessNode],
+        system: [ProcessNode],
+        expandedAppIDs: Set<String>
+    ) -> [ProcessNode] {
+        apps.flatMap { expandedAppIDs.contains($0.id) ? [$0] + $0.children : [$0] } + background + system
+    }
+
     public var body: some View {
+        let rows = visibleRows
+        let selectedNode = rows.node(for: selection)
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Text(store.t("Processes"))
@@ -63,22 +102,22 @@ public struct ProcessesHeatmapView: View {
                 }
 
                 Button(store.t("Inspect")) {
-                    guard let pid = selectedPID,
-                          let node = store.processSnapshot.flatProcesses.first(where: { $0.pid == pid }) else { return }
+                    guard let selectedNode,
+                          let node = store.processSnapshot.flatProcesses.first(where: { $0.pid == selectedNode.pid }) else { return }
                     Task { await store.inspect(node: node) }
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
-                .disabled(selectedPID == nil)
+                .disabled(selectedNode == nil)
 
                 Button(store.t("End Task")) {
-                    guard let pid = selectedPID else { return }
-                    Task { await store.performProcessAction(.terminate, pid: pid) }
+                    guard let selectedNode else { return }
+                    request(.terminate, on: selectedNode)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(PulseTheme.memoryRed)
                 .controlSize(.small)
-                .disabled(selectedPID == nil)
+                .disabled(selectedNode == nil)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -109,10 +148,9 @@ public struct ProcessesHeatmapView: View {
 
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    let apps = filteredAndSorted(store.processSnapshot.groupedApps)
-                    groupHeader(title: "\(store.t("Apps")) (\(apps.count))", isExpanded: $showAppsGroup)
+                    groupHeader(title: "\(store.t("Apps")) (\(rows.apps.count))", isExpanded: $showAppsGroup)
                     if showAppsGroup {
-                        ForEach(apps) { app in
+                        ForEach(rows.apps) { app in
                             processRow(app, isChild: false)
                             if expandedAppIDs.contains(app.id) {
                                 ForEach(app.children) { child in
@@ -122,24 +160,30 @@ public struct ProcessesHeatmapView: View {
                         }
                     }
 
-                    let background = filteredAndSorted(store.processSnapshot.backgroundProcesses)
-                    groupHeader(title: "\(store.t("Background Processes")) (\(background.count))", isExpanded: $showBackgroundGroup)
+                    groupHeader(title: "\(store.t("Background Processes")) (\(rows.background.count))", isExpanded: $showBackgroundGroup)
                     if showBackgroundGroup {
-                        ForEach(background) { proc in
+                        ForEach(rows.background) { proc in
                             processRow(proc, isChild: false)
                         }
                     }
 
-                    let system = filteredAndSorted(store.processSnapshot.systemProcesses)
-                    groupHeader(title: "\(store.t("macOS System")) (\(system.count))", isExpanded: $showSystemGroup)
+                    groupHeader(title: "\(store.t("macOS System")) (\(rows.system.count))", isExpanded: $showSystemGroup)
                     if showSystemGroup {
-                        ForEach(system) { proc in
+                        ForEach(rows.system) { proc in
                             processRow(proc, isChild: false)
                         }
                     }
                 }
             }
         }
+        // Forget a row that disappeared, so that it isn't selected again when it comes back.
+        .onChange(of: selection != nil && selectedNode == nil) { _, isGone in
+            if isGone { selection = nil }
+        }
+    }
+
+    private func request(_ action: ProcessAction, on node: ProcessNode) {
+        Task { await store.requestProcessAction(action, on: ProcessActionTarget(node: node)) }
     }
 
     private func sortableHeader(_ title: String, column: ProcessSortColumn, alignment: Alignment) -> some View {
@@ -187,7 +231,7 @@ public struct ProcessesHeatmapView: View {
     }
 
     private func processRow(_ node: ProcessNode, isChild: Bool) -> some View {
-        let isSelected = selectedPID == node.pid
+        let isSelected = selection.map { $0.pid == node.pid && $0.startTime == node.startTime } ?? false
         let hasChildren = !node.children.isEmpty
         let isExpanded = expandedAppIDs.contains(node.id)
 
@@ -250,7 +294,7 @@ public struct ProcessesHeatmapView: View {
         .background(isSelected ? Color.accentColor.opacity(0.24) : Color.clear)
         .contentShape(Rectangle())
         .onTapGesture {
-            selectedPID = node.pid
+            selection = ProcessActionTarget(node: node)
         }
         .contextMenu {
             Button(store.t("Inspect Open Files & Sockets")) {
@@ -258,19 +302,19 @@ public struct ProcessesHeatmapView: View {
             }
             Divider()
             Button(store.t("End Task (SIGTERM)")) {
-                Task { await store.performProcessAction(.terminate, pid: node.pid) }
+                request(.terminate, on: node)
             }
             Button(store.t("Force Quit (SIGKILL)")) {
-                Task { await store.performProcessAction(.forceTerminate, pid: node.pid) }
+                request(.forceTerminate, on: node)
             }
             Divider()
             Button(store.t("Suspend (SIGSTOP)")) {
-                Task { await store.performProcessAction(.suspend, pid: node.pid) }
+                request(.suspend, on: node)
             }
             // Suspending PulseTask itself would leave no way to resume it from here.
             .disabled(node.pid == ProcessInfo.processInfo.processIdentifier)
             Button(store.t("Resume (SIGCONT)")) {
-                Task { await store.performProcessAction(.resume, pid: node.pid) }
+                request(.resume, on: node)
             }
             Divider()
             if let path = node.executablePath {
@@ -282,7 +326,7 @@ public struct ProcessesHeatmapView: View {
                     NSPasteboard.general.setString(path, forType: .string)
                 }
             }
-            Button(store.tf("Copy PID (%d)", node.pid)) {
+            Button(store.tfPlain("Copy PID (%d)", node.pid)) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString("\(node.pid)", forType: .string)
             }

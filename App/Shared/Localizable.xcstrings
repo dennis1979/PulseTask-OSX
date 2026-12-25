@@ -617,6 +617,34 @@
         }
       }
     },
+    "Any unsaved changes will be lost.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any unsaved changes will be lost."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未儲存的變更將會遺失。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未存储的更改将会丢失。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存していない変更は失われます。"
+          }
+        }
+      }
+    },
     "App": {
       "localizations": {
         "en": {
@@ -1173,6 +1201,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "キャッシュ"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
           }
         }
       }
@@ -2213,6 +2269,34 @@
         }
       }
     },
+    "End “%@”?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End “%@”?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要結束「%@」嗎？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要结束“%@”吗？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」を終了しますか？"
+          }
+        }
+      }
+    },
     "Error": {
       "localizations": {
         "en": {
@@ -2409,6 +2493,34 @@
         }
       }
     },
+    "Force Quit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Force Quit"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "強制結束"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强制退出"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "強制終了"
+          }
+        }
+      }
+    },
     "Force Quit (SIGKILL)": {
       "localizations": {
         "en": {
@@ -2433,6 +2545,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "強制終了 (SIGKILL)"
+          }
+        }
+      }
+    },
+    "Force quit “%@”?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Force quit “%@”?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要強制結束「%@」嗎？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要强制退出“%@”吗？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」を強制終了しますか？"
           }
         }
       }
@@ -3585,6 +3725,34 @@
         }
       }
     },
+    "Notifications are off for PulseTask, so alerts only appear in the list below.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off for PulseTask, so alerts only appear in the list below."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PulseTask 的通知已關閉，告警只會顯示在下方清單中。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PulseTask 的通知已关闭，警报只会显示在下方列表中。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PulseTask の通知はオフになっているため、アラートは下のリストにのみ表示されます。"
+          }
+        }
+      }
+    },
     "On Demand": {
       "localizations": {
         "en": {
@@ -3665,6 +3833,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "フルモニターを開く"
+          }
+        }
+      }
+    },
+    "Open System Settings": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open System Settings"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開系統設定"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开系统设置"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システム設定を開く"
           }
         }
       }
@@ -5489,6 +5685,34 @@
         }
       }
     },
+    "System Accounts (%d)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Accounts (%d)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統帳號（%d）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统账户（%d）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムアカウント（%d）"
+          }
+        }
+      }
+    },
     "System Default": {
       "localizations": {
         "en": {
@@ -5597,6 +5821,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "サーマル状態: %@"
+          }
+        }
+      }
+    },
+    "This is part of macOS. Ending it can interrupt your session or log you out.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is part of macOS. Ending it can interrupt your session or log you out."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是 macOS 的一部分。結束它可能會中斷您的工作階段或將您登出。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是 macOS 的一部分。结束它可能会中断您的会话或将您注销。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これは macOS の一部です。終了すると、セッションが中断されたり、ログアウトされたりすることがあります。"
           }
         }
       }

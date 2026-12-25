@@ -26,6 +26,8 @@ public struct ProcessNode: Identifiable, Sendable, Equatable {
     public let children: [ProcessNode]
     /// `true` when macOS denies resource metrics for this process because another user (usually root) owns it.
     public let isRestricted: Bool
+    /// Kernel start time in microseconds since 1970. Together with the PID it identifies one process, because PIDs are reused.
+    public let startTime: Int64?
 
     public var totalDiskBytesPerSec: Double {
         diskReadBytesPerSec + diskWriteBytesPerSec
@@ -53,7 +55,8 @@ public struct ProcessNode: Identifiable, Sendable, Equatable {
         niceValue: Int32,
         executablePath: String?,
         children: [ProcessNode] = [],
-        isRestricted: Bool = false
+        isRestricted: Bool = false,
+        startTime: Int64? = nil
     ) {
         self.id = id ?? "pid-\(pid)"
         self.pid = pid
@@ -73,6 +76,7 @@ public struct ProcessNode: Identifiable, Sendable, Equatable {
         self.executablePath = executablePath
         self.children = children
         self.isRestricted = isRestricted
+        self.startTime = startTime
     }
 }
 
@@ -256,7 +260,8 @@ public protocol ProcessTelemetryProvider: Sendable {
     func sampleProcesses(workspaceApps: [WorkspaceAppInfo]) async -> ProcessSnapshot
     /// Counts processes without collecting per-process metrics.
     func processCount() async -> Int
-    func performAction(_ action: ProcessAction, pid: pid_t) async throws
+    /// Throws instead of acting when `startTime` is given and no longer matches the process that owns `pid`.
+    func performAction(_ action: ProcessAction, pid: pid_t, startTime: Int64?) async throws
     func loadStartupEntries() async -> [StartupEntry]
     func inspectProcess(pid: pid_t) async -> ProcessInspectionDetails
     func loadLaunchdServices() async -> [LaunchdServiceInfo]

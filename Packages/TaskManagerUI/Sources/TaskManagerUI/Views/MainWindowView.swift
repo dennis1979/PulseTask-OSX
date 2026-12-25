@@ -28,11 +28,35 @@ public struct MainWindowView: View {
         .sheet(item: $store.inspectedProcess) { node in
             ProcessInspectorSheet(store: store, node: node)
         }
+        .alert(
+            confirmationTitle,
+            isPresented: Binding(
+                get: { store.pendingAction != nil },
+                set: { if !$0 { store.cancelPendingAction() } }
+            ),
+            presenting: store.pendingAction
+        ) { pending in
+            Button(store.t(pending.action == .forceTerminate ? "Force Quit" : "End Task"), role: .destructive) {
+                Task { await store.confirm(pending) }
+            }
+            Button(store.t("Cancel"), role: .cancel) {}
+        } message: { pending in
+            Text(store.t(
+                pending.target.isSystemCritical
+                    ? "This is part of macOS. Ending it can interrupt your session or log you out."
+                    : "Any unsaved changes will be lost."
+            ))
+        }
         .onAppear {
             if autoStart {
                 store.start()
             }
         }
+    }
+
+    private var confirmationTitle: String {
+        guard let pending = store.pendingAction else { return "" }
+        return store.tf(pending.action == .forceTerminate ? "Force quit “%@”?" : "End “%@”?", pending.target.name)
     }
 
     private var fullWindowLayout: some View {

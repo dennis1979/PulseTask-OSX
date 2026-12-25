@@ -153,7 +153,7 @@ public struct ProcessInspectorSheet: View {
                             .font(.system(size: 15, weight: .bold))
                         ArchitectureBadge(architecture: node.architecture)
                     }
-                    Text(store.tf("PID %d · PPID %d · User: %@ · %d threads", node.pid, node.ppid, node.user, node.threadCount))
+                    Text(store.tfPlain("PID %d · PPID %d · User: %@ · %d threads", node.pid, node.ppid, node.user, node.threadCount))
                         .font(.system(size: 11.5).monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -230,7 +230,7 @@ public struct ProcessInspectorSheet: View {
                             ContentUnavailableView(
                                 store.t("No Readable Open Files"),
                                 systemImage: "doc.text.magnifyingglass",
-                                description: Text(store.tf("No vnode file descriptors returned for PID %d.", node.pid))
+                                description: Text(store.tfPlain("No vnode file descriptors returned for PID %d.", node.pid))
                             )
                         } else {
                             List(details.openFiles, id: \.self) { path in
@@ -255,7 +255,7 @@ public struct ProcessInspectorSheet: View {
                             ContentUnavailableView(
                                 store.t("Arguments Unavailable"),
                                 systemImage: "terminal",
-                                description: Text(store.tf("Could not read KERN_PROCARGS2 for PID %d.", node.pid))
+                                description: Text(store.tfPlain("Could not read KERN_PROCARGS2 for PID %d.", node.pid))
                             )
                         } else {
                             ScrollView {
@@ -278,7 +278,7 @@ public struct ProcessInspectorSheet: View {
                         }
                     }
                 } else {
-                    ProgressView(store.tf("Inspecting PID %d...", node.pid))
+                    ProgressView(store.tfPlain("Inspecting PID %d...", node.pid))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
