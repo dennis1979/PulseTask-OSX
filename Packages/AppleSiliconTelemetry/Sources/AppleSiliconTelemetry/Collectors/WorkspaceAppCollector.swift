@@ -44,6 +44,13 @@ public enum WorkspaceAppCollector {
             }
     }
 
+    /// Whether `app` is still the application that owns its PID.
+    @MainActor
+    public static func isStillRunning(_ app: WorkspaceAppInfo) -> Bool {
+        guard let current = NSRunningApplication(processIdentifier: app.pid), !current.isTerminated else { return false }
+        return current.bundleIdentifier == app.bundleIdentifier && current.launchDate == app.launchDate
+    }
+
     @MainActor
     public static func activateApp(pid: pid_t) {
         guard let app = NSRunningApplication(processIdentifier: pid) else { return }

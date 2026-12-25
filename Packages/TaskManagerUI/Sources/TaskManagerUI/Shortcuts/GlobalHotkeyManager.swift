@@ -9,10 +9,29 @@ public final class GlobalHotkeyManager {
 
     nonisolated(unsafe) private var eventHandlerRef: EventHandlerRef?
     nonisolated(unsafe) private var hotKeyRef: EventHotKeyRef?
+    private var registeredShortcut: GlobalShortcut?
     public var onTrigger: (() -> Void)?
 
-    public init(onTrigger: (() -> Void)? = nil) {
+    typealias Registrar = (GlobalShortcut) -> (status: OSStatus, ref: EventHotKeyRef?)
+    private let registerHotKey: Registrar
+    private let unregisterHotKey: (EventHotKeyRef) -> Void
+
+    public convenience init(onTrigger: (() -> Void)? = nil) {
+        self.init(
+            onTrigger: onTrigger,
+            registerHotKey: Self.registerWithCarbon,
+            unregisterHotKey: { UnregisterEventHotKey($0) }
+        )
+    }
+
+    init(
+        onTrigger: (() -> Void)?,
+        registerHotKey: @escaping Registrar,
+        unregisterHotKey: @escaping (EventHotKeyRef) -> Void
+    ) {
         self.onTrigger = onTrigger
+        self.registerHotKey = registerHotKey
+        self.unregisterHotKey = unregisterHotKey
         installHandler()
     }
 
@@ -37,31 +56,40 @@ public final class GlobalHotkeyManager {
         if precheck == .systemReserved {
             return .systemReserved
         }
-        unregister()
+        // Carbon refuses to register the same combination twice, so keep the existing registration.
+        if hotKeyRef != nil && registeredShortcut == shortcut {
+            return precheck
+        }
 
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.signature, id: Self.hotKeyIDValue)
-        let status = RegisterEventHotKey(
-            shortcut.keyCode,
-            shortcut.carbonModifiers,
-            id,
-            GetApplicationEventTarget(),
-            0,
-            &ref
-        )
-
+        let (status, ref) = registerHotKey(shortcut)
         guard status == noErr, let ref else {
             return .registrationFailed(status)
         }
 
+        unregister()
         hotKeyRef = ref
+        registeredShortcut = shortcut
         return precheck
+    }
+
+    private static func registerWithCarbon(_ shortcut: GlobalShortcut) -> (status: OSStatus, ref: EventHotKeyRef?) {
+        var ref: EventHotKeyRef?
+        let status = RegisterEventHotKey(
+            shortcut.keyCode,
+            shortcut.carbonModifiers,
+            EventHotKeyID(signature: signature, id: hotKeyIDValue),
+            GetApplicationEventTarget(),
+            0,
+            &ref
+        )
+        return (status, ref)
     }
 
     public func unregister() {
         if let existing = hotKeyRef {
-            UnregisterEventHotKey(existing)
+            unregisterHotKey(existing)
             hotKeyRef = nil
+            registeredShortcut = nil
         }
     }
 

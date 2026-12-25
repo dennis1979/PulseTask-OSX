@@ -29,13 +29,13 @@ public struct DetailsTableView: View {
             .width(min: 140, ideal: 200)
 
             TableColumn("PID") { node in
-                Text("\(node.pid)")
+                Text(verbatim: "\(node.pid)")
                     .font(.system(size: 12).monospacedDigit())
             }
             .width(64)
 
             TableColumn("PPID") { node in
-                Text("\(node.ppid)")
+                Text(verbatim: "\(node.ppid)")
                     .font(.system(size: 12).monospacedDigit())
                     .foregroundStyle(.secondary)
             }

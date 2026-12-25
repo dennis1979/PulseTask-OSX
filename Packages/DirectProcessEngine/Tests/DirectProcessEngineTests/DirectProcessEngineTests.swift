@@ -1,5 +1,6 @@
 import AppleSiliconTelemetry
 import Darwin
+import Foundation
 import Testing
 @testable import DirectProcessEngine
 
@@ -30,6 +31,33 @@ struct DirectProcessEngineTests {
         #expect(!current.isRestricted)
         #expect(current.memoryBytes > 0)
         #expect(await collector.processCount() > 0)
+    }
+
+    @Test("An action is refused when the PID no longer belongs to the chosen process")
+    func refusesReusedPID() async throws {
+        let child = Process()
+        child.executableURL = URL(fileURLWithPath: "/bin/sleep")
+        child.arguments = ["30"]
+        try child.run()
+        defer { if child.isRunning { child.terminate() } }
+
+        let pid = child.processIdentifier
+        let collector = DirectProcessCollector()
+        let snapshot = await collector.sampleProcesses(workspaceApps: [])
+        let node = try #require(snapshot.flatProcesses.first { $0.pid == pid })
+        let startTime = try #require(node.startTime)
+
+        for action in [ProcessAction.terminate, .forceTerminate, .suspend] {
+            await #expect(throws: DirectProcessError.self) {
+                try await collector.performAction(action, pid: pid, startTime: startTime - 1)
+            }
+        }
+        #expect(child.isRunning)
+
+        try await collector.performAction(.terminate, pid: pid, startTime: startTime)
+        child.waitUntilExit()
+        #expect(child.terminationReason == .uncaughtSignal)
+        #expect(child.terminationStatus == SIGTERM)
     }
 
     @Test("DirectProcessCollector safely handles duplicate and invalid (-1) workspace app PIDs")

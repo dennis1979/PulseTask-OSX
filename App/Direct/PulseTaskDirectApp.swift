@@ -10,7 +10,8 @@ struct PulseTaskDirectApp: App {
     @NSApplicationDelegateAdaptor(PulseTaskAppDelegate.self) private var appDelegate
     @State private var store = TelemetryStore(
         capabilities: .directDistribution,
-        processProvider: DirectProcessCollector()
+        processProvider: DirectProcessCollector(),
+        notifier: SystemAlertNotifier()
     )
 
     var body: some Scene {

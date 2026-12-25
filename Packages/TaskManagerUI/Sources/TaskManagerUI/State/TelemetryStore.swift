@@ -148,12 +148,19 @@ public final class TelemetryStore {
         didSet { defaults.set(showMenuBarNetwork, forKey: "PulseTask.ShowMenuBarNetwork") }
     }
     public var alertsEnabled: Bool {
-        didSet { defaults.set(alertsEnabled, forKey: "PulseTask.MemoryAlertsEnabled") }
+        didSet {
+            defaults.set(alertsEnabled, forKey: "PulseTask.MemoryAlertsEnabled")
+            if alertsEnabled && !oldValue { requestAlertPermission() }
+        }
     }
     public var thermalAlertsEnabled: Bool {
-        didSet { defaults.set(thermalAlertsEnabled, forKey: "PulseTask.ThermalAlertsEnabled") }
+        didSet {
+            defaults.set(thermalAlertsEnabled, forKey: "PulseTask.ThermalAlertsEnabled")
+            if thermalAlertsEnabled && !oldValue { requestAlertPermission() }
+        }
     }
     public var alertEvents: [TelemetryAlertEvent] = []
+    public private(set) var alertPermission: AlertPermission = .notDetermined
     public private(set) var globalShortcut: GlobalShortcut?
     public private(set) var globalShortcutStatus: ShortcutConflictStatus = .none
     private var globalShortcutRegistrar: ((GlobalShortcut?) -> ShortcutConflictStatus)?
@@ -166,12 +173,15 @@ public final class TelemetryStore {
     public func setGlobalShortcut(_ shortcut: GlobalShortcut?) {
         if let shortcut {
             let status = globalShortcutRegistrar?(shortcut) ?? ShortcutConflictChecker.check(shortcut)
-            if status == .systemReserved {
-                globalShortcutStatus = status
+            globalShortcutStatus = status
+            switch status {
+            case .systemReserved, .registrationFailed:
+                // The previous shortcut is still registered, so keep it saved as well.
                 return
+            case .none, .systemSymbolicHotKey:
+                break
             }
             globalShortcut = shortcut
-            globalShortcutStatus = status
             if let encoded = try? JSONEncoder().encode(shortcut) {
                 defaults.set(encoded, forKey: "PulseTask.GlobalShortcut")
             }
@@ -221,6 +231,11 @@ public final class TelemetryStore {
         return String(format: template, locale: activeLocale, arguments: args)
     }
 
+    /// Like `tf`, but without digit grouping, for identifiers such as PIDs.
+    public func tfPlain(_ key: String, _ args: CVarArg...) -> String {
+        String(format: L10n.string(key, locale: activeLocale), arguments: args)
+    }
+
     // Inspector & Services state
     public var inspectedProcess: ProcessNode?
     public private(set) var inspectionDetails: ProcessInspectionDetails?
@@ -231,6 +246,8 @@ public final class TelemetryStore {
     /// Kept current on the CPU dashboard, where the full process list is not sampled.
     public private(set) var liveProcessCount = 0
     public private(set) var startupEntries: [StartupEntry] = []
+    /// An action waiting for the user to confirm it.
+    public private(set) var pendingAction: PendingProcessAction?
 
     private var lastPressureLevel: MemoryPressureLevel = .normal
     private var lastThermalState: ThermalStatus = .nominal
@@ -275,7 +292,10 @@ public final class TelemetryStore {
 
     public var userSummaries: [UserResourceSummary] {
         let grouped = Dictionary(grouping: processSnapshot.flatProcesses, by: \.user)
-        return grouped.map { username, nodes in
+        let hiddenSystemAccounts = grouped.filter { username, nodes in
+            Self.isSystemAccount(username) && nodes.allSatisfy(\.isRestricted)
+        }
+        var summaries = grouped.filter { hiddenSystemAccounts[$0.key] == nil }.map { username, nodes in
             UserResourceSummary(
                 username: username,
                 processCount: nodes.count,
@@ -285,21 +305,47 @@ public final class TelemetryStore {
                 isRestricted: nodes.allSatisfy(\.isRestricted)
             )
         }
-        .sorted { $0.memoryBytes > $1.memoryBytes }
+        .sorted { ($1.memoryBytes, $0.username) < ($0.memoryBytes, $1.username) }
+        if !hiddenSystemAccounts.isEmpty {
+            summaries.append(
+                UserResourceSummary(
+                    username: tf("System Accounts (%d)", hiddenSystemAccounts.count),
+                    processCount: hiddenSystemAccounts.values.reduce(0) { $0 + $1.count },
+                    cpuPercent: 0,
+                    memoryBytes: 0,
+                    diskBytesPerSec: 0,
+                    isRestricted: true
+                )
+            )
+        }
+        return summaries
+    }
+
+    /// Other people's accounts stay listed by name, even though their metrics are not readable either.
+    private static func isSystemAccount(_ username: String) -> Bool {
+        username.hasPrefix("_") || ["root", "daemon", "nobody"].contains(username)
     }
 
     private let engine: SystemTelemetryEngine
     private let processProvider: (any ProcessTelemetryProvider)?
+    private let notifier: (any AlertNotifying)?
+    private let isMainWindowVisible: @MainActor () -> Bool
     private var pollingTask: Task<Void, Never>?
+    private var lastNotified: [String: Date] = [:]
+    private static let notificationCooldown: TimeInterval = 300
     /// Filled while views render, so it must not be observed: a cache miss would invalidate every view showing an icon.
     @ObservationIgnored private var iconCache: [String: NSImage] = [:]
 
     public init(
         capabilities: AppCapabilities,
         processProvider: (any ProcessTelemetryProvider)? = nil,
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        notifier: (any AlertNotifying)? = nil,
+        isMainWindowVisible: @escaping @MainActor () -> Bool = TelemetryStore.hasVisibleMainWindow
     ) {
         self.defaults = defaults
+        self.notifier = notifier
+        self.isMainWindowVisible = isMainWindowVisible
         self.capabilities = capabilities
         self.processProvider = processProvider
         func savedFlag(_ key: String, default fallback: Bool) -> Bool {
@@ -349,9 +395,7 @@ public final class TelemetryStore {
                 let intervalNs = UInt64(self.refreshInterval.rawValue * 1_000_000_000)
                 try? await Task.sleep(nanoseconds: intervalNs)
                 if Task.isCancelled { break }
-                if !self.isPaused {
-                    await self.refreshOnce()
-                }
+                await self.refreshIfNeeded()
             }
         }
     }
@@ -373,6 +417,13 @@ public final class TelemetryStore {
             self.processSnapshot = newProcessSnapshot
             self.liveProcessCount = newProcessSnapshot.totalProcessCount
         }
+    }
+
+    /// Runs once per interval. Skips the work while nothing would show or use the result.
+    func refreshIfNeeded() async {
+        guard !isPaused,
+              isMenuBarMonitorEnabled || alertsEnabled || thermalAlertsEnabled || isMainWindowVisible() else { return }
+        await refreshOnce()
     }
 
     public func refreshOnce() async {
@@ -397,7 +448,11 @@ public final class TelemetryStore {
     private var needsProcessSampling: Bool {
         if processSnapshot.totalProcessCount == 0 { return true }
         guard displayMode == .full, [.processes, .details, .users].contains(selectedTab) else { return false }
-        return NSApplication.shared.windows.contains { window in
+        return isMainWindowVisible()
+    }
+
+    public static func hasVisibleMainWindow() -> Bool {
+        NSApplication.shared.windows.contains { window in
             window.canBecomeMain && window.occlusionState.contains(.visible)
         }
     }
@@ -434,10 +489,33 @@ public final class TelemetryStore {
         inspectionDetails = details
     }
 
-    public func performProcessAction(_ action: ProcessAction, pid: pid_t) async {
+    /// Runs the action, or first asks the user when it is risky.
+    public func requestProcessAction(_ action: ProcessAction, on target: ProcessActionTarget) async {
+        if target.needsConfirmation(for: action) {
+            pendingAction = PendingProcessAction(action: action, target: target)
+        } else {
+            await performProcessAction(action, on: target)
+        }
+    }
+
+    public func cancelPendingAction() {
+        pendingAction = nil
+    }
+
+    public func confirm(_ pending: PendingProcessAction) async {
+        pendingAction = nil
+        await performProcessAction(pending.action, on: pending.target)
+    }
+
+    private func performProcessAction(_ action: ProcessAction, on target: ProcessActionTarget) async {
         guard let provider = processProvider else { return }
+        // The app may have quit since it was listed, and its PID may belong to another process now.
+        if let app = target.app, !WorkspaceAppCollector.isStillRunning(app) {
+            await refreshOnce()
+            return
+        }
         do {
-            try await provider.performAction(action, pid: pid)
+            try await provider.performAction(action, pid: target.pid, startTime: target.startTime)
             lastErrorMessage = nil
             try? await Task.sleep(for: .milliseconds(150))
             await refreshOnce()
@@ -489,7 +567,7 @@ public final class TelemetryStore {
         netUpBuf.append(snap.network.totalUploadBytesPerSec)
     }
 
-    private func evaluateAlerts(for snap: SystemTelemetrySnapshot) {
+    func evaluateAlerts(for snap: SystemTelemetrySnapshot) {
         if alertsEnabled {
             let currentPressure = snap.memory.pressureLevel
             if currentPressure != lastPressureLevel && currentPressure != .normal {
@@ -500,7 +578,7 @@ public final class TelemetryStore {
                     message: tf("Used %@ / %@ (Swap: %@)", TelemetryFormatters.bytes(snap.memory.usedBytes), TelemetryFormatters.bytes(snap.memory.totalBytes), TelemetryFormatters.bytes(snap.memory.swapUsedBytes)),
                     isCritical: isCrit
                 )
-                appendAlert(event)
+                appendAlert(event, kind: "memory-\(currentPressure.rawValue)")
             }
             lastPressureLevel = currentPressure
         }
@@ -515,13 +593,41 @@ public final class TelemetryStore {
                     message: tf("%@ is experiencing elevated thermal pressure.", hardwareProfile.chipName),
                     isCritical: isCrit
                 )
-                appendAlert(event)
+                appendAlert(event, kind: "thermal-\(currentThermal.rawValue)")
             }
             lastThermalState = currentThermal
         }
     }
 
-    private func appendAlert(_ event: TelemetryAlertEvent) {
+    public func refreshAlertPermission() async {
+        guard let notifier else { return }
+        alertPermission = await notifier.permission()
+    }
+
+    private func requestAlertPermission() {
+        guard let notifier else { return }
+        Task { alertPermission = await notifier.requestPermission() }
+    }
+
+    /// Sends at most one notification per kind and cooldown, because pressure can flip back and forth every second.
+    private func notify(_ event: TelemetryAlertEvent, kind: String) {
+        guard let notifier else { return }
+        if let last = lastNotified[kind], event.timestamp.timeIntervalSince(last) < Self.notificationCooldown { return }
+        lastNotified[kind] = event.timestamp
+        Task {
+            var permission = await notifier.permission()
+            if permission == .notDetermined {
+                permission = await notifier.requestPermission()
+            }
+            alertPermission = permission
+            if permission == .granted {
+                await notifier.post(title: event.title, message: event.message)
+            }
+        }
+    }
+
+    private func appendAlert(_ event: TelemetryAlertEvent, kind: String) {
+        notify(event, kind: kind)
         alertEvents.insert(event, at: 0)
         if alertEvents.count > 30 {
             alertEvents.removeLast(alertEvents.count - 30)

@@ -244,7 +244,7 @@ public struct CompactModeView: View {
 
                             if store.capabilities.supportsProcessTermination {
                                 Button(store.t("End")) {
-                                    Task { await store.performProcessAction(.terminate, pid: app.pid) }
+                                    Task { await store.requestProcessAction(.terminate, on: ProcessActionTarget(app: app)) }
                                 }
                                 .buttonStyle(.bordered)
                                 .tint(PulseTheme.memoryRed)

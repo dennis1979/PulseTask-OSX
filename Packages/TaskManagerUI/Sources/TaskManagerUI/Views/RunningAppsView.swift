@@ -62,7 +62,7 @@ public struct RunningAppsView: View {
                             }
                         }
                         if let bundleID = app.bundleIdentifier {
-                            Text("\(bundleID) · PID \(app.pid)")
+                            Text(verbatim: "\(bundleID) · PID \(app.pid)")
                                 .font(.system(size: 11).monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }

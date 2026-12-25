@@ -45,6 +45,7 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
         let niceValue: Int32
         let architecture: CPUArchitecture
         let isRestricted: Bool
+        let startTime: Int64
     }
 
     private var previousByPID: [pid_t: PreviousSample] = [:]
@@ -81,6 +82,7 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
         for info in kernelProcesses where seenPIDs.insert(info.kp_proc.p_pid).inserted {
             let pid = info.kp_proc.p_pid
             let path = processPath(pid: pid)
+            let startTime = Self.startTime(of: info)
             // P_TRANSLATED (0x00020000) indicates a Rosetta 2 x86_64 process on Apple Silicon.
             let isTranslated = (info.kp_proc.p_flag & 0x0002_0000) != 0
             let architecture = appByPID[pid]?.architecture ?? (isTranslated ? .rosettaIntel : .appleSilicon)
@@ -109,7 +111,8 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
                         threadCount: 0,
                         niceValue: Int32(info.kp_proc.p_nice),
                         architecture: architecture,
-                        isRestricted: true
+                        isRestricted: true,
+                        startTime: startTime
                     )
                 )
                 continue
@@ -149,7 +152,6 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
                 diskWrite = 0
             }
 
-            let startTime = Int64(bsd.pbi_start_tvsec) * 1_000_000 + Int64(bsd.pbi_start_tvusec)
             let cpuNs = UInt64(Double(cpuTicks) * machTicksToNanoseconds)
             nextPrevious[pid] = PreviousSample(
                 timestamp: now,
@@ -193,7 +195,8 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
                     threadCount: threadCount,
                     niceValue: bsd.pbi_nice,
                     architecture: architecture,
-                    isRestricted: false
+                    isRestricted: false,
+                    startTime: startTime
                 )
             )
         }
@@ -212,33 +215,36 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
         listKernelProcesses().count
     }
 
-    public func performAction(_ action: ProcessAction, pid: pid_t) async throws {
+    public func performAction(_ action: ProcessAction, pid: pid_t, startTime: Int64?) async throws {
         switch action {
         case .terminate:
-            let handled = await MainActor.run { () -> Bool in
+            let handled = try await MainActor.run { () -> Bool in
+                try Self.verifyIdentity(pid: pid, startTime: startTime)
                 if let app = NSRunningApplication(processIdentifier: pid) {
                     return app.terminate()
                 }
                 return false
             }
             if !handled {
-                try sendSignal(SIGTERM, to: pid)
+                try sendSignal(SIGTERM, to: pid, startTime: startTime)
             }
         case .forceTerminate:
-            let handled = await MainActor.run { () -> Bool in
+            let handled = try await MainActor.run { () -> Bool in
+                try Self.verifyIdentity(pid: pid, startTime: startTime)
                 if let app = NSRunningApplication(processIdentifier: pid) {
                     return app.forceTerminate()
                 }
                 return false
             }
             if !handled {
-                try sendSignal(SIGKILL, to: pid)
+                try sendSignal(SIGKILL, to: pid, startTime: startTime)
             }
         case .suspend:
-            try sendSignal(SIGSTOP, to: pid)
+            try sendSignal(SIGSTOP, to: pid, startTime: startTime)
         case .resume:
-            try sendSignal(SIGCONT, to: pid)
+            try sendSignal(SIGCONT, to: pid, startTime: startTime)
         case .renice(let priority):
+            try Self.verifyIdentity(pid: pid, startTime: startTime)
             let clamped = max(-20, min(20, priority))
             if setpriority(PRIO_PROCESS, id_t(pid), clamped) != 0 {
                 throw mapPosixError(errno, pid: pid)
@@ -341,7 +347,8 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
                 threadCount: totalThreadCount,
                 niceValue: primary.niceValue,
                 executablePath: primary.path,
-                children: childNodes
+                children: childNodes,
+                startTime: primary.startTime
             )
             groupedApps.append(node)
         }
@@ -418,7 +425,8 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
             niceValue: raw.niceValue,
             executablePath: raw.path,
             children: children,
-            isRestricted: raw.isRestricted
+            isRestricted: raw.isRestricted,
+            startTime: raw.startTime
         )
     }
 
@@ -443,6 +451,23 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
             guard errno == ENOMEM else { return [] }
         }
         return []
+    }
+
+    private static func startTime(of info: kinfo_proc) -> Int64 {
+        let started = info.kp_proc.p_un.__p_starttime
+        return Int64(started.tv_sec) * 1_000_000 + Int64(started.tv_usec)
+    }
+
+    /// Guards against PID reuse: the process the user picked may have exited and its PID may belong to another one now.
+    private static func verifyIdentity(pid: pid_t, startTime expected: Int64?) throws {
+        guard let expected else { return }
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
+        var info = kinfo_proc()
+        var size = MemoryLayout<kinfo_proc>.stride
+        guard sysctl(&mib, u_int(mib.count), &info, &size, nil, 0) == 0, size > 0,
+              startTime(of: info) == expected else {
+            throw DirectProcessError.processNotFound(pid: pid)
+        }
     }
 
     private func processPath(pid: pid_t) -> String? {
@@ -476,7 +501,8 @@ public actor DirectProcessCollector: ProcessTelemetryProvider {
         }
     }
 
-    private func sendSignal(_ sig: Int32, to pid: pid_t) throws {
+    private func sendSignal(_ sig: Int32, to pid: pid_t, startTime: Int64?) throws {
+        try Self.verifyIdentity(pid: pid, startTime: startTime)
         if kill(pid, sig) != 0 {
             throw mapPosixError(errno, pid: pid)
         }
